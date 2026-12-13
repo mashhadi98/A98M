@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>جزئیات مقاله | وبلاگ فنی</title>
+    <meta name="description" content="مطالعه کامل مقاله فنی همراه با فهرست مطالب و نمونه‌کد." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var pref = sessionStorage.getItem('portfolio_theme') || 'system';
+          var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark', pref === 'dark' || (pref === 'system' && sysDark));
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body data-page="blog-detail">
+    <a class="skip-link" href="#main-content" id="skip-to-content">پرش به محتوای اصلی</a>
+    <div id="reading-progress-bar" class="reading-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden></div>
+    <header id="site-header" class="site-header" data-header>
+      <div class="container header-inner">
+        <a href="/fa/" class="brand-link" id="brand-logo-link"><img src="/assets/aistudio/logo_28d553be.png" alt="AM" class="brand-logo" width="38" height="28" /></a>
+        <nav class="desktop-nav" aria-label="منوی اصلی" id="desktop-nav"></nav>
+        <div class="header-controls">
+          <div class="dropdown" data-dropdown="lang">
+            <button type="button" class="control-btn" id="lang-toggle-btn" aria-haspopup="true" aria-expanded="false"><span class="control-icon" id="globe-icon-slot"></span><span class="control-label" id="active-lang-label">FA</span><span class="chevron-slot"></span></button>
+            <div class="dropdown-menu" id="lang-menu" role="menu" hidden></div>
+          </div>
+          <div class="dropdown" data-dropdown="theme">
+            <button type="button" class="control-btn" id="theme-toggle-btn" aria-haspopup="true" aria-expanded="false"><span class="control-icon" id="theme-icon-slot"></span><span class="control-label sr-only-mobile" id="active-theme-label">سیستم</span><span class="chevron-slot"></span></button>
+            <div class="dropdown-menu" id="theme-menu" role="menu" hidden></div>
+          </div>
+          <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-controls="mobile-drawer" aria-expanded="false"><span id="mobile-menu-icon-slot"></span></button>
+        </div>
+      </div>
+    </header>
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+    <aside id="mobile-drawer" class="mobile-drawer" role="dialog" aria-modal="true" hidden>
+      <div class="drawer-header"><a href="/fa/" class="brand-link" id="drawer-brand-link"><img src="/assets/aistudio/logo_28d553be.png" alt="AM" class="brand-logo" width="34" height="26" /></a><button type="button" class="drawer-close-btn" id="drawer-close-btn"><span id="drawer-close-icon-slot"></span></button></div>
+      <nav class="drawer-nav" id="drawer-nav"></nav>
+      <div class="drawer-footer-controls" id="drawer-controls"></div>
+    </aside>
+    <main id="main-content" tabindex="-1"></main>
+    <footer id="site-footer" class="site-footer"><div class="container footer-inner" id="footer-inner"></div></footer>
+    <button type="button" id="back-to-top" class="back-to-top" hidden><span id="back-to-top-icon"></span></button>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
