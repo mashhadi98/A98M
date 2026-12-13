@@ -35,6 +35,8 @@ public sealed partial class WebFoundationTests
             await database.Database.MigrateAsync();
             Assert.Single(await database.Database.GetAppliedMigrationsAsync());
             await AssertIdentityTablesAsync(connection);
+            await using var portfolio = OpenPortfolio(connection);
+            await portfolio.Database.MigrateAsync();
 
             var settings = new Dictionary<string, string?>
             {

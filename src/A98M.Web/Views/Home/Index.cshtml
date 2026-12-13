@@ -1,9 +1,35 @@
+@using A98M.Application.Portfolio
+@using A98M.Web.Portfolio
+@model CareerJourneyModel
 @{
-    var persian = System.Globalization.CultureInfo.CurrentUICulture.Name == "fa-IR";
+    var persian = Model.Culture == "fa";
     ViewData["Title"] = persian ? "خانه" : "Home";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/experience.css" asp-append-version="true">
 }
 <h1>@ViewData["Title"]</h1>
 <a href="@(persian ? "/fa/blog" : "/en/blog")">@(persian ? "بلاگ" : "Blog")</a>
 <a href="@(persian ? "/fa/projects" : "/en/projects")">@(persian ? "پروژه‌ها" : "Projects")</a>
 <a href="@(persian ? "/en" : "/fa")" lang="@(persian ? "en" : "fa")">@(persian ? "English" : "فارسی")</a>
-
+<section class="career-journey" aria-labelledby="career-heading">
+    <h2 id="career-heading">@(persian ? "مسیر شغلی" : "Career Journey")</h2>
+    @if (Model.Experience.Items.Count == 0)
+    {
+        <p>@(persian ? "هنوز سابقهٔ شغلی ثبت نشده است." : "No work experience has been published yet.")</p>
+    }
+    else
+    {
+        <ol class="experience-timeline">
+            @foreach (var entry in Model.Experience.Items)
+            {
+                <li class="experience-entry">
+                    <h3><a href="@(ExperienceRoutes.Resume(Model.Culture) + "#" + entry.AnchorKey)">@entry.Title</a></h3>
+                    <p class="experience-meta">@entry.Company <span>@ExperienceCalendar.Range(Model.Culture, entry.StartMonth, entry.EndMonth)</span></p>
+                    <p>@entry.Summary</p>
+                    <partial name="_ExperienceTechnologies" model="entry.Technologies" />
+                </li>
+            }
+        </ol>
+    }
+</section>

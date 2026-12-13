@@ -20,6 +20,11 @@ public static class PortfolioServices
                 .MigrationsHistoryTable("__PortfolioMigrationsHistory", "dbo"));
         });
         services.AddScoped<IProjectAdministration, ProjectAdministration>();
+        services.AddScoped<PortfolioTechnologies>();
+        services.AddScoped<IExperienceAdministration, ExperienceAdministration>();
+        services.AddScoped<ExperienceReader>();
+        services.AddScoped<IContentCacheLoader<CareerJourneyQuery, ExperienceResult>>(provider => provider.GetRequiredService<ExperienceReader>());
+        services.AddScoped<IContentCacheLoader<ResumeExperiencesQuery, ExperienceResult>>(provider => provider.GetRequiredService<ExperienceReader>());
         services.AddScoped<ProjectMediaService>();
         services.AddScoped<IProjectMedia>(provider => provider.GetRequiredService<ProjectMediaService>());
         services.AddScoped<PortfolioReader>();

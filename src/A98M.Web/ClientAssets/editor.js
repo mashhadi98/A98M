@@ -2,7 +2,7 @@ import { Crepe } from '@milkdown/crepe';
 import '@milkdown/crepe/theme/common/style.css';
 import '@milkdown/crepe/theme/frame.css';
 
-for (const form of document.querySelectorAll('[data-blog-edit], [data-project-edit]')) {
+for (const form of document.querySelectorAll('[data-blog-edit], [data-project-edit], [data-experience-edit]')) {
     connectForm(form);
 }
 
@@ -19,8 +19,10 @@ function connectForm(form) {
     const editToken = form.querySelector('[name="EditToken"]');
     const culture = form.querySelector('[name="Culture"]');
     const project = form.hasAttribute('data-project-edit');
+    const experience = form.hasAttribute('data-experience-edit');
     const uploadPath = project ? '/Admin/Projects/Media/Upload' : '/Admin/Blog/Media/Upload';
-    const previewPath = project ? '/Admin/Projects/Preview' : '/Admin/Blog/Articles/Preview';
+    const previewPath = experience ? '/Admin/Experiences/Preview' :
+        project ? '/Admin/Projects/Preview' : '/Admin/Blog/Articles/Preview';
     let editor = null;
     let pending = 0;
     let previewActive = false;
@@ -92,7 +94,7 @@ function connectForm(form) {
         const instance = new Crepe({
             root: visual,
             defaultValue: initial,
-            features: { [Crepe.Feature.Latex]: false, [Crepe.Feature.ImageBlock]: !project },
+            features: { [Crepe.Feature.Latex]: false, [Crepe.Feature.ImageBlock]: !project && !experience },
             featureConfigs: { [Crepe.Feature.ImageBlock]: { onUpload: upload } }
         });
         instance.on(listener => listener.markdownUpdated((_, value) => {
@@ -138,13 +140,14 @@ function connectForm(form) {
     }
 
     if (source && visual) {
-        if (project) {
+        if (project || experience) {
             const stopInlineFiles = event => {
                 const files = event.clipboardData?.files ?? event.dataTransfer?.files;
                 if (!files?.length) return;
                 event.preventDefault();
                 event.stopImmediatePropagation();
-                feedback.textContent = 'Use the cover and social-image fields for project images.';
+                feedback.textContent = project ? 'Use the cover and social-image fields for project images.' :
+                    'Work experience details support text and links.';
             };
             visual.addEventListener('paste', stopInlineFiles, true);
             visual.addEventListener('drop', stopInlineFiles, true);

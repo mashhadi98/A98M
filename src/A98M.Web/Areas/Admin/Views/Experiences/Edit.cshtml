@@ -1,0 +1,118 @@
+@using A98M.Application.Portfolio
+@model A98M.Web.Areas.Admin.Models.ExperienceForm
+@{
+    ViewData["Title"] = Model.Id is null ? "New experience" : "Edit experience";
+    var persianMonths = ExperienceCalendar.MonthNames("fa");
+    var englishMonths = ExperienceCalendar.MonthNames("en");
+    var persian = Model.Culture == "fa";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/admin-assets/editor.css" asp-append-version="true">
+}
+@section Scripts {
+    <script type="module" src="~/admin-assets/editor.js" asp-append-version="true"></script>
+    <script defer src="~/js/experience-dates.js" asp-append-version="true"></script>
+}
+<h1>@ViewData["Title"]</h1>
+<div class="mb-3 d-flex gap-3">
+    <a asp-action="Index">Back to work experience</a>
+    @if (Model.AnchorKey is { } anchor)
+    {
+        <a href="@(ExperienceRoutes.Resume(Model.Culture) + "#" + anchor)" target="_blank" rel="noopener noreferrer">View on site</a>
+    }
+</div>
+<form asp-action="Save" method="post" class="card card-body" data-experience-edit>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <input asp-for="Id" type="hidden">
+    <input asp-for="Version" type="hidden">
+
+    <label asp-for="Culture" class="form-label">Language</label>
+    @if (Model.Id is null)
+    {
+        <select asp-for="Culture" class="form-select mb-3">
+            <option value="fa">فارسی</option>
+            <option value="en">English</option>
+        </select>
+    }
+    else
+    {
+        <input asp-for="Culture" class="form-control mb-3" readonly>
+    }
+    <label asp-for="Company" class="form-label"></label>
+    <input asp-for="Company" class="form-control mb-3" maxlength="160" required dir="auto">
+    <label asp-for="Title" class="form-label">Job title</label>
+    <input asp-for="Title" class="form-control mb-3" maxlength="160" required dir="auto">
+
+    <fieldset class="border rounded p-3 mb-3">
+        <legend class="float-none w-auto px-2 fs-5">Employment period</legend>
+        <p data-experience-calendar aria-live="polite">@(persian ? "Persian (Solar Hijri) calendar" : "Gregorian calendar")</p>
+        <div class="row g-2 mb-3">
+            <div class="col-sm">
+                <label asp-for="StartMonth" class="form-label">Start month</label>
+                <select asp-for="StartMonth" class="form-select" required data-experience-month>
+                    <option value="">Choose month</option>
+                    @for (var index = 0; index < 12; index++)
+                    {
+                        <option value="@(index + 1)" data-fa="@persianMonths[index]" data-en="@englishMonths[index]">
+                            @(persian ? persianMonths[index] : englishMonths[index])
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm">
+                <label asp-for="StartYear" class="form-label">Start year</label>
+                <input asp-for="StartYear" class="form-control" type="text" inputmode="numeric" maxlength="4" required data-experience-year>
+            </div>
+        </div>
+        <div class="row g-2">
+            <div class="col-sm">
+                <label asp-for="EndMonth" class="form-label">End month</label>
+                <select asp-for="EndMonth" class="form-select" data-experience-month>
+                    <option value="">Choose month</option>
+                    @for (var index = 0; index < 12; index++)
+                    {
+                        <option value="@(index + 1)" data-fa="@persianMonths[index]" data-en="@englishMonths[index]">
+                            @(persian ? persianMonths[index] : englishMonths[index])
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm">
+                <label asp-for="EndYear" class="form-label">End year</label>
+                <input asp-for="EndYear" class="form-control" type="text" inputmode="numeric" maxlength="4" data-experience-year>
+            </div>
+        </div>
+        <div class="form-text">Leave both end fields blank for a current position.</div>
+    </fieldset>
+
+    <label asp-for="Summary" class="form-label"></label>
+    <textarea asp-for="Summary" class="form-control mb-3" rows="3" maxlength="500" required dir="auto"></textarea>
+
+    <label class="form-label" for="experience-technology">Add a technology</label>
+    <div class="input-group mb-2">
+        <input id="experience-technology" class="form-control" list="experience-technologies" maxlength="100"
+               data-technology-input autocomplete="off">
+        <button type="button" class="btn btn-outline-secondary" data-add-technology>Add</button>
+    </div>
+    <datalist id="experience-technologies">
+        @foreach (var name in Model.Suggestions)
+        {
+            <option value="@name"></option>
+        }
+    </datalist>
+    <label asp-for="Technologies" class="form-label">Technologies, one per line in display order</label>
+    <textarea asp-for="Technologies" class="form-control mb-3" dir="auto" rows="3"></textarea>
+
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <label asp-for="MarkdownDetails" class="form-label mb-0">Details (optional)</label>
+        <button type="button" class="btn btn-outline-secondary btn-sm ms-auto" data-editor-toggle>Edit Markdown</button>
+    </div>
+    <div class="border rounded mb-2" data-visual-editor hidden></div>
+    <textarea asp-for="MarkdownDetails" class="form-control mb-2" rows="8" data-markdown></textarea>
+    <div class="mb-3">
+        <button type="button" class="btn btn-outline-primary btn-sm" data-preview-refresh>Preview details</button>
+        <div class="mt-2 overflow-auto" data-preview aria-live="polite"></div>
+        <p class="text-body-secondary mb-0" data-editor-feedback role="status" aria-live="polite"></p>
+    </div>
+    <div><button class="btn btn-primary" type="submit">Save experience</button></div>
+</form>

@@ -16,6 +16,8 @@ public sealed class PortfolioContext(DbContextOptions<PortfolioContext> options)
     public DbSet<ProjectListing> Listings => Set<ProjectListing>();
     public DbSet<ProjectUrl> Urls => Set<ProjectUrl>();
     public DbSet<ProjectMedia> Media => Set<ProjectMedia>();
+    public DbSet<WorkExperience> WorkExperiences => Set<WorkExperience>();
+    public DbSet<ExperienceTechnology> ExperienceTechnologies => Set<ExperienceTechnology>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -50,6 +52,28 @@ public sealed class PortfolioContext(DbContextOptions<PortfolioContext> options)
         {
             link.ToTable("ProjectTechnologies");
             link.HasKey(x => new { x.ProjectId, x.TechnologyId });
+            link.HasOne(x => x.Technology).WithMany().HasForeignKey(x => x.TechnologyId).OnDelete(DeleteBehavior.Restrict);
+        });
+        model.Entity<WorkExperience>(experience =>
+        {
+            experience.ToTable("WorkExperiences", table => table.HasCheckConstraint("CK_WorkExperiences_Range",
+                "[EndMonth] IS NULL OR [EndMonth] >= [StartMonth]"));
+            Locale(experience.Property(x => x.Culture));
+            experience.Property(x => x.Company).HasMaxLength(160);
+            experience.Property(x => x.Title).HasMaxLength(160);
+            experience.Property(x => x.Summary).HasMaxLength(500);
+            experience.Property(x => x.StartMonth).HasColumnType("date");
+            experience.Property(x => x.EndMonth).HasColumnType("date");
+            experience.Property(x => x.AnchorKey).HasMaxLength(47).IsUnicode(false);
+            experience.Property(x => x.Version).IsRowVersion();
+            experience.HasIndex(x => x.AnchorKey).IsUnique();
+            experience.HasIndex(x => new { x.Culture, x.StartMonth, x.SortOrder, x.Id });
+            experience.HasMany(x => x.Technologies).WithOne().HasForeignKey(x => x.ExperienceId);
+        });
+        model.Entity<ExperienceTechnology>(link =>
+        {
+            link.ToTable("ExperienceTechnologies");
+            link.HasKey(x => new { x.ExperienceId, x.TechnologyId });
             link.HasOne(x => x.Technology).WithMany().HasForeignKey(x => x.TechnologyId).OnDelete(DeleteBehavior.Restrict);
         });
         model.Entity<FeaturedProject>(featured =>

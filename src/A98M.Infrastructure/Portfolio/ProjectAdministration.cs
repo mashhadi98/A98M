@@ -12,7 +12,8 @@ using Microsoft.EntityFrameworkCore;
 namespace A98M.Infrastructure.Portfolio;
 
 internal sealed class ProjectAdministration(
-    PortfolioContext db, ProjectMediaService media, TimeProvider clock, IContentCache cache) : IProjectAdministration
+    PortfolioContext db, ProjectMediaService media, PortfolioTechnologies technologies, TimeProvider clock,
+    IContentCache cache) : IProjectAdministration
 {
     private const int PageSize = 20;
     private static readonly MarkdownPipeline MarkdownPipeline = new MarkdownPipelineBuilder().DisableHtml().UsePipeTables().Build();
@@ -41,8 +42,7 @@ internal sealed class ProjectAdministration(
         await db.Projects.AsNoTracking().OrderBy(x => x.Title).ThenBy(x => x.Id)
             .Select(x => new ProjectChoice(x.Id, x.Culture, x.Title)).ToListAsync(ct);
 
-    public async Task<IReadOnlyList<string>> TechnologyNamesAsync(CancellationToken ct) =>
-        await db.Technologies.AsNoTracking().OrderBy(x => x.Name).Select(x => x.Name).ToListAsync(ct);
+    public Task<IReadOnlyList<string>> TechnologyNamesAsync(CancellationToken ct) => technologies.NamesAsync(ct);
 
     public async Task<ProjectOrder> OrderAsync(string culture, CancellationToken ct)
     {
@@ -228,23 +228,13 @@ internal sealed class ProjectAdministration(
 
     private async Task SetTechnologiesAsync(Project project, IReadOnlyList<string> labels, CancellationToken ct)
     {
-        var names = labels.Where(label => !string.IsNullOrWhiteSpace(label))
-            .Select(label => Required(string.Join(' ', label.Normalize(NormalizationForm.FormKC)
-                .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)), "Technologies", 100))
-            .DistinctBy(label => label.ToUpperInvariant()).ToArray();
-        var keys = names.Select(label => label.ToUpperInvariant()).ToArray();
-        var technologies = await db.Technologies.Where(x => keys.Contains(x.NormalizedName))
-            .ToDictionaryAsync(x => x.NormalizedName, ct);
+        var selected = await technologies.ResolveAsync(labels,
+            () => new ProjectValidationException("Technologies", "Use at most 100 characters per technology."), ct);
         var used = new HashSet<Guid>();
         var links = project.Technologies.ToDictionary(x => x.TechnologyId);
-        for (var position = 0; position < names.Length; position++)
+        for (var position = 0; position < selected.Count; position++)
         {
-            if (!technologies.TryGetValue(keys[position], out var technology))
-            {
-                technology = new Technology { Id = Guid.NewGuid(), Name = names[position], NormalizedName = keys[position] };
-                db.Technologies.Add(technology);
-            }
-
+            var technology = selected[position];
             used.Add(technology.Id);
             if (links.TryGetValue(technology.Id, out var link))
                 link.Position = position;

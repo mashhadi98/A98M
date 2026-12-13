@@ -13,7 +13,8 @@ public sealed record BlogBody(string Html, IReadOnlyList<BlogHeading> Headings, 
 
 public sealed class BlogBodyRenderer(IMarkdownRenderer markdown, IOptions<BlogOptions> options)
 {
-    public BlogBody Render(string content, IReadOnlyDictionary<Guid, BlogImage> assets, bool admin = false)
+    public BlogBody Render(string content, IReadOnlyDictionary<Guid, BlogImage> assets, bool admin = false,
+        string? headingPrefix = null)
     {
         var parser = new HtmlParser();
         var document = parser.ParseDocument(markdown.Render(content));
@@ -34,7 +35,7 @@ public sealed class BlogBodyRenderer(IMarkdownRenderer markdown, IOptions<BlogOp
 
             var text = heading.TextContent.Trim();
             var normalized = text.Normalize(NormalizationForm.FormKC).ToLowerInvariant();
-            var fragment = new StringBuilder("section-");
+            var fragment = new StringBuilder(headingPrefix is null ? "section-" : headingPrefix + "-section-");
             foreach (var rune in normalized.EnumerateRunes())
             {
                 if (Rune.IsLetterOrDigit(rune))

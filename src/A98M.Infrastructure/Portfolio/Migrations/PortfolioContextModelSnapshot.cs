@@ -23,6 +23,24 @@ namespace A98M.Infrastructure.Portfolio.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("A98M.Domain.Portfolio.ExperienceTechnology", b =>
+                {
+                    b.Property<Guid>("ExperienceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TechnologyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.HasKey("ExperienceId", "TechnologyId");
+
+                    b.HasIndex("TechnologyId");
+
+                    b.ToTable("ExperienceTechnologies", "portfolio");
+                });
+
             modelBuilder.Entity("A98M.Domain.Portfolio.FeaturedProject", b =>
                 {
                     b.Property<string>("Culture")
@@ -272,6 +290,87 @@ namespace A98M.Infrastructure.Portfolio.Migrations
                     b.ToTable("Technologies", "portfolio");
                 });
 
+            modelBuilder.Entity("A98M.Domain.Portfolio.WorkExperience", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AnchorKey")
+                        .IsRequired()
+                        .HasMaxLength(47)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(47)");
+
+                    b.Property<string>("Company")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("Culture")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<DateOnly?>("EndMonth")
+                        .HasColumnType("date");
+
+                    b.Property<string>("MarkdownDetails")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("StartMonth")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnchorKey")
+                        .IsUnique();
+
+                    b.HasIndex("Culture", "StartMonth", "SortOrder", "Id");
+
+                    b.ToTable("WorkExperiences", "portfolio", t =>
+                        {
+                            t.HasCheckConstraint("CK_WorkExperiences_Range", "[EndMonth] IS NULL OR [EndMonth] >= [StartMonth]");
+                        });
+                });
+
+            modelBuilder.Entity("A98M.Domain.Portfolio.ExperienceTechnology", b =>
+                {
+                    b.HasOne("A98M.Domain.Portfolio.WorkExperience", null)
+                        .WithMany("Technologies")
+                        .HasForeignKey("ExperienceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("A98M.Domain.Portfolio.Technology", "Technology")
+                        .WithMany()
+                        .HasForeignKey("TechnologyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Technology");
+                });
+
             modelBuilder.Entity("A98M.Domain.Portfolio.FeaturedProject", b =>
                 {
                     b.HasOne("A98M.Domain.Portfolio.Project", "Project")
@@ -332,6 +431,11 @@ namespace A98M.Infrastructure.Portfolio.Migrations
                 });
 
             modelBuilder.Entity("A98M.Domain.Portfolio.Project", b =>
+                {
+                    b.Navigation("Technologies");
+                });
+
+            modelBuilder.Entity("A98M.Domain.Portfolio.WorkExperience", b =>
                 {
                     b.Navigation("Technologies");
                 });

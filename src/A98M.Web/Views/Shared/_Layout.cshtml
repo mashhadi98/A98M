@@ -16,6 +16,7 @@
         <partial name="_BlogHead" model="head" />
         <link rel="stylesheet" href="~/css/blog.css" asp-append-version="true">
     }
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     @if (head is not null)

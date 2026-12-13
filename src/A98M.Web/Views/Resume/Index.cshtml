@@ -1,0 +1,38 @@
+@using A98M.Application.Portfolio
+@using A98M.Web.Portfolio
+@model ResumeViewModel
+@{
+    var persian = Model.Culture == "fa";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/experience.css" asp-append-version="true">
+}
+<div class="resume-content">
+    <h1>@(persian ? "رزومه" : "Resume")</h1>
+    <section aria-labelledby="resume-experiences">
+        <h2 id="resume-experiences">@(persian ? "سوابق شغلی" : "Work Experience")</h2>
+        @if (Model.Experience.Count == 0)
+        {
+            <p>@(persian ? "هنوز سابقهٔ شغلی ثبت نشده است." : "No work experience has been published yet.")</p>
+        }
+        else
+        {
+            <ol class="experience-timeline">
+                @foreach (var snapshot in Model.Experience)
+                {
+                    var entry = snapshot.Item;
+                    <li id="@entry.AnchorKey" class="experience-entry">
+                        <h3>@entry.Title</h3>
+                        <p class="experience-meta">@entry.Company <span>@ExperienceCalendar.Range(Model.Culture, entry.StartMonth, entry.EndMonth)</span></p>
+                        <p>@entry.Summary</p>
+                        @if (snapshot.DetailsHtml is { Length: > 0 } details)
+                        {
+                            <div class="blog-prose">@Html.Raw(details)</div>
+                        }
+                        <partial name="_ExperienceTechnologies" model="entry.Technologies" />
+                    </li>
+                }
+            </ol>
+        }
+    </section>
+</div>

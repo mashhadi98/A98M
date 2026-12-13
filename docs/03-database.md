@@ -16,7 +16,7 @@
 | `ProjectTechnologies` | ProjectId, TechnologyId | چندبه‌چند؛ حداکثر سه روی کارت، بیشتر در جزئیات |
 | `Technologies` | Id, Name, NormalizedName | نام بدون وابستگی زبان در صورت نیاز، مرتب‌سازی |
 | `FeaturedProjects` | Id, Language, ProjectId, Position | دقیقاً حداکثر سه انتخاب؛ یکتا (Language,Position)؛ Project.Language یکسان |
-| `WorkExperiences` | Id, Language, Company, Title, StartDate, EndDate?, Summary, MarkdownDetails?, SortOrder, AnchorKey | دو مورد اخیر Home، تمام تجربیات Resume؛ AnchorKey پایدار |
+| `WorkExperiences` | Id, Language, Company, Title, StartMonth, EndMonth?, Summary, MarkdownDetails?, SortOrder, AnchorKey | ماه‌ها بر اساس تقویم زبان ثبت می‌شوند و مقدار SQL روز اول ماه است. Home دو سابقه و Resume همهٔ سوابق را به ترتیب ماه شروع می‌خوانند. AnchorKey از شناسهٔ سابقه ساخته می‌شود. |
 | `ExperienceTechnologies` | ExperienceId, TechnologyId | سه مورد روی Home |
 | `HomepageContents` | Id, Language, SectionKey, FieldsJson?, UpdatedAtUtc | هشت SectionKey معتبر؛ Content مستقل FA/EN؛ فیلدهای معتبر با validation |
 | `HomepageExpertiseCards` | Id, Language, Title, Summary, Icon, TagsJson, LinkUrl?, SortOrder | چهار کارت؛ URL اختیاری |

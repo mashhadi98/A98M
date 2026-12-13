@@ -34,7 +34,8 @@ public sealed partial class WebFoundationTests
             await using var db = OpenPortfolio(connection);
             await db.Database.MigrateAsync();
             await db.Database.MigrateAsync();
-            Assert.Single(await db.Database.GetAppliedMigrationsAsync());
+            Assert.Contains(await db.Database.GetAppliedMigrationsAsync(),
+                migration => migration.EndsWith("_InitialPortfolio", StringComparison.Ordinal));
 
             await using var site = new TestSite(new Dictionary<string, string?>
             {

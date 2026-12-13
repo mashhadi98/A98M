@@ -1,0 +1,50 @@
+.career-journey, .resume-content {
+    max-inline-size: 760px;
+}
+.career-journey {
+    margin-block: 2rem;
+    line-height: 1.65;
+}
+.experience-timeline {
+    display: grid;
+    gap: 1.5rem;
+    padding-inline-start: 1.25rem;
+    border-inline-start: 2px solid #dfe5ef;
+    list-style: none;
+}
+.experience-entry {
+    position: relative;
+    scroll-margin-block-start: 1rem;
+    overflow-wrap: anywhere;
+}
+.experience-entry::before {
+    content: "";
+    position: absolute;
+    inset-block-start: .55rem;
+    inset-inline-start: calc(-1.25rem - 6px);
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 50%;
+    background: #244e9d;
+}
+.experience-entry h3 { margin: 0 0 .35rem; }
+.experience-meta {
+    color: #4a5260;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem 1rem;
+    margin: 0;
+}
+.experience-technologies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    padding: 0;
+    margin-block: .75rem 0;
+    list-style: none;
+}
+.experience-technologies li {
+    padding: .12rem .6rem;
+    background: #edf3fa;
+    border-radius: 1rem;
+}
