@@ -1,6 +1,6 @@
 # A98M
 
-وب‌سایت دو‌زبانه با .NET 10، معماری Modular Monolith و یک میزبان وب. چهار لایه در Solution قرار دارند. ASP.NET Core MVC میزبان صفحات Razor، پنل مدیریت و endpointهای JSON است. ماژول‌های Identity و Blog تاریخچهٔ Migration جدا دارند.
+وب‌سایت دو‌زبانه با .NET 10، معماری Modular Monolith و یک میزبان وب. چهار لایه در Solution قرار دارند. ASP.NET Core MVC میزبان صفحات Razor، پنل مدیریت و endpointهای JSON است. Identity، Blog و Projects تاریخچهٔ Migration جدا دارند.
 
 ## اجرا در ویندوز
 
@@ -13,6 +13,7 @@ dotnet tool restore
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 dotnet tool run dotnet-ef database update --project src/A98M.Infrastructure --startup-project src/A98M.Web --context IdentityContext
 dotnet tool run dotnet-ef database update --project src/A98M.Infrastructure --startup-project src/A98M.Web --context BlogContext
+dotnet tool run dotnet-ef database update --project src/A98M.Infrastructure --startup-project src/A98M.Web --context ProjectsContext
 dotnet run --project src/A98M.Web
 ```
 
@@ -73,6 +74,7 @@ dotnet publish src/A98M.Web -c Release -p:PublishProfile=PleskFolder
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 dotnet tool run dotnet-ef migrations script --idempotent --project src/A98M.Infrastructure --startup-project src/A98M.Web --context IdentityContext --output artifacts/identity.sql
 dotnet tool run dotnet-ef migrations script --idempotent --project src/A98M.Infrastructure --startup-project src/A98M.Web --context BlogContext --output artifacts/blog.sql
+dotnet tool run dotnet-ef migrations script --idempotent --project src/A98M.Infrastructure --startup-project src/A98M.Web --context ProjectsContext --output artifacts/projects.sql
 ```
 
 ۳. فایل‌های انتشار را با Plesk در مسیر برنامه قرار دهید. از طریق تنظیمات امن محیط یا با کمک ارائه‌دهندهٔ هاست، `ConnectionStrings__A98M` را برای SQL و `Storage__RootPath` را برای یک مسیر مطلق خارج از پوشهٔ انتشار تنظیم کنید. به حساب App Pool برای این مسیر مجوز نوشتن بدهید. این پوشه شامل فایل‌ها، لاگ و کلیدهای Cookie است. کلیدها با DPAPI همان ماشین محافظت می‌شوند. اتصال Production باید گواهی SQL معتبر را بررسی کند. یک فرایند worker برای برنامه تنظیم کنید.
