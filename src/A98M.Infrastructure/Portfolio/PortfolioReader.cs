@@ -106,7 +106,8 @@ internal sealed class PortfolioReader(PortfolioContext db) : IContentCacheLoader
         var ids = coverIds.Append(socialId ?? Guid.Empty).Where(x => x != Guid.Empty).Distinct().ToArray();
         if (ids.Length == 0)
             return [];
-        var images = await db.Media.AsNoTracking().Where(x => ids.Contains(x.Id) && x.RetiredUtc == null).ToListAsync(ct);
+        var images = await db.Media.AsNoTracking()
+            .Where(x => ids.Contains(x.Id) && x.HomepageCulture == null && x.RetiredUtc == null).ToListAsync(ct);
         return images.ToDictionary(x => x.Id, ProjectMediaService.Describe);
     }
 

@@ -14,20 +14,26 @@ internal sealed class ProjectMediaService(PortfolioContext db, IImageProcessor p
     public async Task<IReadOnlyList<ProjectImage>> ListAsync(Guid? owner, Guid editToken, CancellationToken ct)
     {
         var cutoff = clock.GetUtcNow().AddHours(-24);
-        var images = await db.Media.AsNoTracking().Where(x => x.RetiredUtc == null &&
+        var images = await db.Media.AsNoTracking().Where(x => x.HomepageCulture == null && x.RetiredUtc == null &&
             ((owner != null && (x.ProjectId == owner || x.ListingId == owner)) ||
              (x.ProjectId == null && x.ListingId == null && x.EditToken == editToken && x.CreatedUtc > cutoff)))
             .OrderBy(x => x.CreatedUtc).ToListAsync(ct);
         return images.Select(Describe).ToArray();
     }
 
-    public async Task<ProjectImage> UploadAsync(Guid editToken, Stream content, CancellationToken ct)
+    public Task<ProjectImage> UploadAsync(Guid editToken, Stream content, CancellationToken ct) =>
+        StageAsync(null, editToken, content, ct);
+
+    internal async Task<ProjectImage> StageAsync(string? homepageCulture, Guid editToken, Stream content, CancellationToken ct)
     {
         if (editToken == Guid.Empty)
             throw new ProjectValidationException("Images", "Reload the edit form before uploading.");
 
         var variants = await processor.CreateWebpVariantsAsync(content, ct);
-        var image = new ProjectMedia { Id = Guid.NewGuid(), EditToken = editToken, CreatedUtc = clock.GetUtcNow() };
+        var image = new ProjectMedia
+        {
+            Id = Guid.NewGuid(), EditToken = editToken, HomepageCulture = homepageCulture, CreatedUtc = clock.GetUtcNow()
+        };
         try
         {
             foreach (var variant in variants)
@@ -38,8 +44,8 @@ internal sealed class ProjectMediaService(PortfolioContext db, IImageProcessor p
             }
 
             await using var transaction = await db.AcquireWriteAsync(ct);
-            var pending = await db.Media.CountAsync(x => x.EditToken == editToken &&
-                x.ProjectId == null && x.ListingId == null && x.RetiredUtc == null, ct);
+            var pending = await db.Media.CountAsync(x => x.EditToken == editToken && x.HomepageCulture == homepageCulture &&
+                x.ProjectId == null && x.ListingId == null && x.HomepageContentId == null && x.RetiredUtc == null, ct);
             if (pending >= 40)
                 throw new ProjectValidationException("Images", "Save the current edit before uploading more images.");
             db.Media.Add(image);
@@ -57,7 +63,8 @@ internal sealed class ProjectMediaService(PortfolioContext db, IImageProcessor p
 
     public async Task<string?> ResolveAsync(Guid id, int? width, bool allowPrivate, CancellationToken ct)
     {
-        var image = await db.Media.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.RetiredUtc == null, ct);
+        var image = await db.Media.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.Id == id && x.HomepageCulture == null && x.RetiredUtc == null, ct);
         if (image is null)
             return null;
 
@@ -68,8 +75,7 @@ internal sealed class ProjectMediaService(PortfolioContext db, IImageProcessor p
                          image.CreatedUtc > clock.GetUtcNow().AddHours(-24)))
             return null;
 
-        return (width is null ? image.Variants.MaxBy(x => x.Width) :
-            image.Variants.SingleOrDefault(x => x.Width == width))?.FileKey;
+        return VariantFile(image, width);
     }
 
     internal async Task AttachAsync(Guid owner, bool isListing, Guid editToken, HashSet<Guid> selected,
@@ -77,7 +83,7 @@ internal sealed class ProjectMediaService(PortfolioContext db, IImageProcessor p
     {
         var now = clock.GetUtcNow();
         var cutoff = now.AddHours(-24);
-        var images = await db.Media.Where(x => x.RetiredUtc == null &&
+        var images = await db.Media.Where(x => x.HomepageCulture == null && x.RetiredUtc == null &&
             ((isListing ? x.ListingId == owner : x.ProjectId == owner) ||
              (selected.Contains(x.Id) && x.ProjectId == null && x.ListingId == null &&
               x.EditToken == editToken && x.CreatedUtc > cutoff))).ToListAsync(ct);
@@ -116,7 +122,7 @@ internal sealed class ProjectMediaService(PortfolioContext db, IImageProcessor p
         var cutoff = clock.GetUtcNow().AddHours(-24);
         await using var transaction = await db.AcquireWriteAsync(ct);
         var candidates = await db.Media.Where(x => x.RetiredUtc != null ||
-            (x.ProjectId == null && x.ListingId == null && x.CreatedUtc <= cutoff))
+            (x.ProjectId == null && x.ListingId == null && x.HomepageContentId == null && x.CreatedUtc <= cutoff))
             .OrderBy(x => x.CreatedUtc).Take(100).ToListAsync(ct);
         foreach (var image in candidates)
         {
@@ -145,6 +151,10 @@ internal sealed class ProjectMediaService(PortfolioContext db, IImageProcessor p
 
     internal static ProjectImage Describe(ProjectMedia image) => new(image.Id, image.Alt, image.Caption,
         image.Variants.OrderBy(x => x.Width).Select(x => new ProjectImageSize(x.Width, x.Height)).ToArray());
+
+    internal static string? VariantFile(ProjectMedia image, int? width) =>
+        (width is null ? image.Variants.MaxBy(x => x.Width) :
+            image.Variants.SingleOrDefault(x => x.Width == width))?.FileKey;
 }
 
 internal sealed class PortfolioMediaMaintenance(IServiceScopeFactory scopes, TimeProvider clock,

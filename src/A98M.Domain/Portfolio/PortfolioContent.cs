@@ -70,6 +70,8 @@ public sealed class ProjectMedia
     public Guid EditToken { get; set; }
     public Guid? ProjectId { get; set; }
     public Guid? ListingId { get; set; }
+    public string? HomepageCulture { get; set; }
+    public Guid? HomepageContentId { get; set; }
     public string Alt { get; set; } = "";
     public string? Caption { get; set; }
     public DateTimeOffset CreatedUtc { get; set; }

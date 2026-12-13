@@ -62,6 +62,13 @@ public sealed record BlogPage(int StatusCode, DateTimeOffset? ExpiresAtUtc, stri
 public sealed record SitemapItem(string Path, DateTimeOffset? LastModified = null);
 public sealed record BlogSitemap(IReadOnlyList<SitemapItem> Items, DateTimeOffset? ExpiresAtUtc) : IContentCacheExpiry;
 
+public sealed record HomepageArticles(IReadOnlyList<BlogCard> Items, DateTimeOffset? NextPublicationAtUtc);
+
+public interface IBlogHomepageArticles
+{
+    Task<HomepageArticles> ReadLatestAsync(string culture, CancellationToken ct);
+}
+
 public interface IBlogPublicData
 {
     Task<IReadOnlyDictionary<Guid, long>> ReadViewsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct);

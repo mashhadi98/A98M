@@ -6,7 +6,8 @@ using Microsoft.EntityFrameworkCore;
 namespace A98M.Infrastructure.Blog;
 
 internal sealed class BlogReader(BlogContext db, TimeProvider clock) :
-    IContentCacheLoader<BlogQuery, BlogPage>, IContentCacheLoader<BlogSitemapQuery, BlogSitemap>, IBlogPublicData
+    IContentCacheLoader<BlogQuery, BlogPage>, IContentCacheLoader<BlogSitemapQuery, BlogSitemap>, IBlogPublicData,
+    IBlogHomepageArticles
 {
     private const int PageSize = 12;
 
@@ -69,6 +70,16 @@ internal sealed class BlogReader(BlogContext db, TimeProvider clock) :
             .Select(x => new { x.Culture, x.Slug }).ToListAsync(ct);
         items.AddRange(tags.Select(x => new SitemapItem(BlogRoutes.Page(x.Culture, BlogKind.Tag, x.Slug))));
         return new BlogSitemap(items.OrderBy(x => x.Path, StringComparer.Ordinal).ToArray(), next);
+    }
+
+    public async Task<HomepageArticles> ReadLatestAsync(string culture, CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        var next = await NextPublicationAsync(now, ct, culture);
+        var articles = await Rich(Visible(now).Where(x => x.Culture == culture)
+            .OrderByDescending(x => x.PublishAtUtc).ThenBy(x => x.Id).Take(3)).ToListAsync(ct);
+        var images = await ImagesAsync(articles.Select(x => x.Id), ct);
+        return new HomepageArticles(articles.Select(x => Card(x, images, tagLimit: 2)).ToArray(), next);
     }
 
     public async Task<IReadOnlyDictionary<Guid, long>> ReadViewsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct)
@@ -210,9 +221,13 @@ internal sealed class BlogReader(BlogContext db, TimeProvider clock) :
         return slug is not null ? BlogRoutes.Page(article.Culture, BlogKind.Article, slug) : null;
     }
 
-    private Task<DateTimeOffset?> NextPublicationAsync(DateTimeOffset now, CancellationToken ct) =>
-        db.Articles.Where(x => x.Status == PublicationStatus.Published && x.PublishAtUtc > now)
-            .MinAsync(x => x.PublishAtUtc, ct);
+    private Task<DateTimeOffset?> NextPublicationAsync(DateTimeOffset now, CancellationToken ct, string? culture = null)
+    {
+        var scheduled = db.Articles.Where(x => x.Status == PublicationStatus.Published && x.PublishAtUtc > now);
+        if (culture is not null)
+            scheduled = scheduled.Where(x => x.Culture == culture);
+        return scheduled.MinAsync(x => x.PublishAtUtc, ct);
+    }
 
     private IQueryable<BlogArticle> Visible(DateTimeOffset now) => db.Articles.AsNoTracking()
         .Where(x => x.Status == PublicationStatus.Published && x.PublishAtUtc <= now);
@@ -235,9 +250,9 @@ internal sealed class BlogReader(BlogContext db, TimeProvider clock) :
     private static BlogImage? FindImage(IEnumerable<OwnedImage> images, Guid? id) =>
         id is null ? null : images.FirstOrDefault(x => x.Image.Id == id)?.Image;
 
-    private static BlogCard Card(BlogArticle article, OwnedImage[] images) => new(article.Id, article.Slug,
+    private static BlogCard Card(BlogArticle article, OwnedImage[] images, int tagLimit = int.MaxValue) => new(article.Id, article.Slug,
         article.Title, article.Summary, article.PublishAtUtc!.Value, article.Category.Name, article.Category.Slug,
-        article.Tags.OrderBy(x => x.Tag.Name).Select(x => new BlogTagLink(x.Tag.Name, x.Tag.Slug)).ToArray(),
+        article.Tags.OrderBy(x => x.Tag.Name).Take(tagLimit).Select(x => new BlogTagLink(x.Tag.Name, x.Tag.Slug)).ToArray(),
         FindImage(images, article.CoverId));
 
     private static BlogSeoOutput Seo(BlogSeo settings, string title, string description, string canonical,

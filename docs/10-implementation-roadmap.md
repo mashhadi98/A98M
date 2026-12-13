@@ -24,10 +24,11 @@
 
 ### Sprint B — CMS و رسانه [P0]
 - [x] B01: مدیریت Article/Category/Tag با AdminLTE و Milkdown، آپلود و رندر Markdown سمت سرور، انتشار فوری و زمان‌دار، خروج از انتشار و حذف، SEO مقاله و آرشیوهای بلاگ.
-- [ ] B02: Project CRUD/manual sort/featured، Experience CRUD و Homepage per-language data.
+- [x] B02: Project CRUD/manual sort/featured، Experience CRUD و Homepage per-language data.
   - [x] تحویل اول B02: مدیریت Case Studies، ترتیب عمومی و شاخص هر زبان، صفحات عمومی و SEO پروژه‌ها.
   - [x] تحویل دوم B02: مدیریت سوابق شغلی، دو سابقهٔ اخیر در Career Journey و رزومهٔ پایهٔ هر زبان با Anchor پایدار.
-- [ ] B03: WebP images/alt/caption/cleanup/secure upload + Admin forms/tables.
+  - [x] تحویل سوم B02: مدل و Query کش‌شدهٔ هشت بخش صفحهٔ اصلی برای هر زبان، با پروژه‌های شاخص، مقاله‌های اخیر و سوابق شغلی.
+- [x] B03: آپلود امن و پیش‌نمایش تصویر Hero برای هر زبان، Alt و Caption، نمایش واکنش‌گرای WebP و پاک‌سازی فایل‌ها همراه با بررسی آپلودهای بلاگ و پروژه.
 - [ ] B04: Content cache invalidation tests, redirects 301 & tombstone 410.
 
 ### Sprint C — Public Pages [P0]

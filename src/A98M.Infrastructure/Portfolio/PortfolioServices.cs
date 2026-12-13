@@ -27,11 +27,15 @@ public static class PortfolioServices
         services.AddScoped<IContentCacheLoader<ResumeExperiencesQuery, ExperienceResult>>(provider => provider.GetRequiredService<ExperienceReader>());
         services.AddScoped<ProjectMediaService>();
         services.AddScoped<IProjectMedia>(provider => provider.GetRequiredService<ProjectMediaService>());
+        services.AddScoped<HomepagePortraitService>();
+        services.AddScoped<IHomepagePortraits>(provider => provider.GetRequiredService<HomepagePortraitService>());
         services.AddScoped<PortfolioReader>();
         services.AddScoped<IContentCacheLoader<ProjectsQuery, ProjectPage>>(provider => provider.GetRequiredService<PortfolioReader>());
         services.AddScoped<IContentCacheLoader<FeaturedProjectsQuery, FeaturedProjectsResult>>(provider => provider.GetRequiredService<PortfolioReader>());
         services.AddScoped<IContentCacheLoader<ProjectSitemapQuery, ProjectSitemap>>(provider => provider.GetRequiredService<PortfolioReader>());
+        services.AddScoped<IContentCacheLoader<HomepageQuery, HomepageResult>, HomepageReader>();
         services.AddScoped<IModuleSeeder, PortfolioSeeder>();
+        services.AddScoped<IModuleSeeder, HomepageSeeder>();
         services.AddHostedService<PortfolioMediaMaintenance>();
         return services;
     }

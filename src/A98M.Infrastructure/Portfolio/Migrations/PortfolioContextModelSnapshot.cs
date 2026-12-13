@@ -67,6 +67,190 @@ namespace A98M.Infrastructure.Portfolio.Migrations
                         });
                 });
 
+            modelBuilder.Entity("A98M.Domain.Portfolio.HomepageContent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Culture")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(2)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("FieldsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectionKey")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Culture", "SectionKey")
+                        .IsUnique();
+
+                    b.ToTable("HomepageContents", "portfolio", t =>
+                        {
+                            t.HasCheckConstraint("CK_HomepageContents_Culture", "[Culture] IN ('fa', 'en')");
+
+                            t.HasCheckConstraint("CK_HomepageContents_FieldsJson", "[FieldsJson] IS NULL OR ISJSON([FieldsJson]) = 1");
+
+                            t.HasCheckConstraint("CK_HomepageContents_SectionKey", "[SectionKey] IN ('Hero', 'Expertise', 'CaseStudies', 'FeaturedArticles', 'CareerJourney', 'Services', 'AboutMe', 'ContactCta')");
+                        });
+                });
+
+            modelBuilder.Entity("A98M.Domain.Portfolio.HomepageExpertiseCard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Culture")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(2)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("LinkUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("TagsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(220)
+                        .HasColumnType("nvarchar(220)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Culture", "SortOrder")
+                        .IsUnique();
+
+                    b.ToTable("HomepageExpertiseCards", "portfolio", t =>
+                        {
+                            t.HasCheckConstraint("CK_HomepageExpertiseCards_Culture", "[Culture] IN ('fa', 'en')");
+
+                            t.HasCheckConstraint("CK_HomepageExpertiseCards_SortOrder", "[SortOrder] BETWEEN 1 AND 4");
+
+                            t.HasCheckConstraint("CK_HomepageExpertiseCards_TagsJson", "ISJSON([TagsJson]) = 1");
+                        });
+                });
+
+            modelBuilder.Entity("A98M.Domain.Portfolio.HomepageServiceCard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Culture")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(2)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(220)
+                        .HasColumnType("nvarchar(220)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Culture", "SortOrder")
+                        .IsUnique();
+
+                    b.ToTable("HomepageServiceCards", "portfolio", t =>
+                        {
+                            t.HasCheckConstraint("CK_HomepageServiceCards_Culture", "[Culture] IN ('fa', 'en')");
+
+                            t.HasCheckConstraint("CK_HomepageServiceCards_SortOrder", "[SortOrder] BETWEEN 1 AND 4");
+                        });
+                });
+
+            modelBuilder.Entity("A98M.Domain.Portfolio.HomepageStat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Culture")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(2)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Culture", "SortOrder")
+                        .IsUnique();
+
+                    b.ToTable("HomepageStats", "portfolio", t =>
+                        {
+                            t.HasCheckConstraint("CK_HomepageStats_Culture", "[Culture] IN ('fa', 'en')");
+
+                            t.HasCheckConstraint("CK_HomepageStats_SortOrder", "[SortOrder] BETWEEN 1 AND 3");
+                        });
+                });
+
             modelBuilder.Entity("A98M.Domain.Portfolio.Project", b =>
                 {
                     b.Property<Guid>("Id")
@@ -202,6 +386,15 @@ namespace A98M.Infrastructure.Portfolio.Migrations
                     b.Property<Guid>("EditToken")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("HomepageContentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("HomepageCulture")
+                        .HasMaxLength(2)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(2)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
                     b.Property<Guid?>("ListingId")
                         .HasColumnType("uniqueidentifier");
 
@@ -215,11 +408,16 @@ namespace A98M.Infrastructure.Portfolio.Migrations
 
                     b.HasIndex("EditToken");
 
+                    b.HasIndex("HomepageContentId");
+
                     b.HasIndex("ListingId");
 
                     b.HasIndex("ProjectId");
 
-                    b.ToTable("Media", "portfolio");
+                    b.ToTable("Media", "portfolio", t =>
+                        {
+                            t.HasCheckConstraint("CK_Media_HomepageOwner", "([HomepageCulture] IS NULL AND [HomepageContentId] IS NULL) OR ([HomepageCulture] IS NOT NULL AND [HomepageCulture] IN ('fa', 'en') AND [ProjectId] IS NULL AND [ListingId] IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("A98M.Domain.Portfolio.ProjectTechnology", b =>
@@ -385,6 +583,11 @@ namespace A98M.Infrastructure.Portfolio.Migrations
 
             modelBuilder.Entity("A98M.Domain.Portfolio.ProjectMedia", b =>
                 {
+                    b.HasOne("A98M.Domain.Portfolio.HomepageContent", null)
+                        .WithMany()
+                        .HasForeignKey("HomepageContentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.OwnsMany("A98M.Domain.Portfolio.ProjectMediaVariant", "Variants", b1 =>
                         {
                             b1.Property<Guid>("MediaId")

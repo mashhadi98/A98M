@@ -18,10 +18,10 @@
 | `FeaturedProjects` | Id, Language, ProjectId, Position | دقیقاً حداکثر سه انتخاب؛ یکتا (Language,Position)؛ Project.Language یکسان |
 | `WorkExperiences` | Id, Language, Company, Title, StartMonth, EndMonth?, Summary, MarkdownDetails?, SortOrder, AnchorKey | ماه‌ها بر اساس تقویم زبان ثبت می‌شوند و مقدار SQL روز اول ماه است. Home دو سابقه و Resume همهٔ سوابق را به ترتیب ماه شروع می‌خوانند. AnchorKey از شناسهٔ سابقه ساخته می‌شود. |
 | `ExperienceTechnologies` | ExperienceId, TechnologyId | سه مورد روی Home |
-| `HomepageContents` | Id, Language, SectionKey, FieldsJson?, UpdatedAtUtc | هشت SectionKey معتبر؛ Content مستقل FA/EN؛ فیلدهای معتبر با validation |
-| `HomepageExpertiseCards` | Id, Language, Title, Summary, Icon, TagsJson, LinkUrl?, SortOrder | چهار کارت؛ URL اختیاری |
-| `HomepageServiceCards` | Id, Language, Title, Summary, Icon, SortOrder | چهار کارت، غیرقابل کلیک |
-| `HomepageStats` | Id, Language, Label, Value, SortOrder | سه شاخص |
+| `HomepageContents` | Id, Culture, SectionKey, FieldsJson?, UpdatedAtUtc | هشت SectionKey معتبر و یکتا برای هر زبان؛ دادهٔ هر بخش با مدل نوع‌دار اعتبارسنجی می‌شود |
+| `HomepageExpertiseCards` | Id, Culture, Title, Summary, Icon, TagsJson, LinkUrl?, SortOrder | تا چهار کارت با ترتیب یکتا در هر زبان؛ URL اختیاری |
+| `HomepageServiceCards` | Id, Culture, Title, Summary, Icon, SortOrder | تا چهار کارت با ترتیب یکتا در هر زبان |
+| `HomepageStats` | Id, Culture, Label, Value, SortOrder | تا سه شاخص با ترتیب یکتا در هر زبان |
 | `StaticPageSeo` | Id, Language, PageKey, Title, Description, OgImageId?, NoIndex? | Unique(Language,PageKey)، شامل Home/Blog/Projects/Resume/Contact |
 | `ContactSettings` | Id, GithubUrl?, LinkedInUrl?, TelegramUrl?, Email? | یک رکورد global، مستقل از زبان؛ خالی = عدم نمایش |
 | `ContactMessages` | Id, FullName, Email, Phone?, Subject, Message, Language, IsRead, CreatedAtUtc | جست‌وجو، read/unread، حذف؛ پیام‌ها HTML خام نیستند |

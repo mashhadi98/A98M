@@ -35,6 +35,8 @@ public sealed partial class WebFoundationTests
             await database.Database.MigrateAsync();
             Assert.Single(await database.Database.GetAppliedMigrationsAsync());
             await AssertIdentityTablesAsync(connection);
+            await using var blog = OpenBlog(connection);
+            await blog.Database.MigrateAsync();
             await using var portfolio = OpenPortfolio(connection);
             await portfolio.Database.MigrateAsync();
 
@@ -243,11 +245,12 @@ public sealed partial class WebFoundationTests
         new DbContextOptionsBuilder<IdentityContext>().UseSqlServer(connection.ConnectionString, sql =>
             sql.UseCompatibilityLevel(160).MigrationsHistoryTable("__EFMigrationsHistory", "dbo")).Options);
 
-    private sealed class TestSite(Dictionary<string, string?> settings, TimeProvider? clock = null) : WebApplicationFactory<Program>
+    private sealed class TestSite(Dictionary<string, string?> settings, TimeProvider? clock = null,
+        string environment = "Testing") : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            builder.UseEnvironment("Testing");
+            builder.UseEnvironment(environment);
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(settings));
             builder.ConfigureServices(services => services.AddScoped<IContentCacheLoader<PublicFixtureQuery, int>>(
                 _ => new PublicFixtureLoader(settings["ConnectionStrings:A98M"]!)));

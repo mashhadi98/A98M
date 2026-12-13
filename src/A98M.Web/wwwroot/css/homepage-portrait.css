@@ -1,0 +1,17 @@
+.homepage-portrait {
+    margin: 1.5rem 0;
+    max-width: 22.5rem;
+}
+
+.homepage-portrait img {
+    aspect-ratio: 1;
+    border-radius: .75rem;
+    display: block;
+    height: auto;
+    object-fit: contain;
+    width: 100%;
+}
+
+.homepage-portrait figcaption {
+    margin-block-start: .5rem;
+}

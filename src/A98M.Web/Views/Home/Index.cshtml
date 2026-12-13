@@ -1,27 +1,48 @@
 @using A98M.Application.Portfolio
-@using A98M.Web.Portfolio
-@model CareerJourneyModel
+@model HomepageResult
 @{
     var persian = Model.Culture == "fa";
     ViewData["Title"] = persian ? "خانه" : "Home";
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/experience.css" asp-append-version="true">
+    @if (Model.HeroPortrait is not null)
+    {
+        <link rel="stylesheet" href="~/css/homepage-portrait.css" asp-append-version="true">
+    }
 }
 <h1>@ViewData["Title"]</h1>
 <a href="@(persian ? "/fa/blog" : "/en/blog")">@(persian ? "بلاگ" : "Blog")</a>
 <a href="@(persian ? "/fa/projects" : "/en/projects")">@(persian ? "پروژه‌ها" : "Projects")</a>
 <a href="@(persian ? "/en" : "/fa")" lang="@(persian ? "en" : "fa")">@(persian ? "English" : "فارسی")</a>
+@if (Model.HeroPortrait is { } portrait && portrait.Sizes.LastOrDefault() is { } size)
+{
+    var sources = string.Join(", ", portrait.Sizes.Select(item =>
+        $"{HomepagePortraitRoutes.Image(Model.Culture, portrait.Id, item.Width)} {item.Width}w"));
+    <figure class="homepage-portrait">
+        <img src="@HomepagePortraitRoutes.Image(Model.Culture, portrait.Id, size.Width)"
+             srcset="@sources" sizes="(max-width: 392px) calc(100vw - 32px), 360px"
+             width="@size.Width" height="@size.Height" alt="@portrait.Alt" fetchpriority="high" decoding="async">
+        @if (portrait.Caption is { } caption)
+        {
+            <figcaption>@caption</figcaption>
+        }
+    </figure>
+}
 <section class="career-journey" aria-labelledby="career-heading">
-    <h2 id="career-heading">@(persian ? "مسیر شغلی" : "Career Journey")</h2>
-    @if (Model.Experience.Items.Count == 0)
+    <h2 id="career-heading">@(Model.CareerJourney.Copy.Title ?? (persian ? "مسیر شغلی" : "Career Journey"))</h2>
+    @if (Model.CareerJourney.Copy.Description is { } description)
+    {
+        <p>@description</p>
+    }
+    @if (Model.CareerJourney.Items.Count == 0)
     {
         <p>@(persian ? "هنوز سابقهٔ شغلی ثبت نشده است." : "No work experience has been published yet.")</p>
     }
     else
     {
         <ol class="experience-timeline">
-            @foreach (var entry in Model.Experience.Items)
+            @foreach (var entry in Model.CareerJourney.Items)
             {
                 <li class="experience-entry">
                     <h3><a href="@(ExperienceRoutes.Resume(Model.Culture) + "#" + entry.AnchorKey)">@entry.Title</a></h3>

@@ -35,6 +35,7 @@ public static class BlogServices
         services.AddScoped<IBlogMedia, BlogMediaService>();
         services.AddScoped<BlogReader>();
         services.AddScoped<IBlogPublicData>(provider => provider.GetRequiredService<BlogReader>());
+        services.AddScoped<IBlogHomepageArticles>(provider => provider.GetRequiredService<BlogReader>());
         services.AddScoped<IContentCacheLoader<BlogQuery, BlogPage>>(provider => provider.GetRequiredService<BlogReader>());
         services.AddScoped<IContentCacheLoader<BlogSitemapQuery, BlogSitemap>>(provider => provider.GetRequiredService<BlogReader>());
         services.AddScoped<IModuleSeeder, BlogSeeder>();

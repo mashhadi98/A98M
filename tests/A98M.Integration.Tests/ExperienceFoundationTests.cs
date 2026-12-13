@@ -20,6 +20,8 @@ public sealed partial class WebFoundationTests
         {
             await using var identity = OpenDatabase(connection);
             await identity.Database.MigrateAsync();
+            await using var blog = OpenBlog(connection);
+            await blog.Database.MigrateAsync();
             await using var db = OpenPortfolio(connection);
             await db.Database.MigrateAsync();
             await db.Database.MigrateAsync();
