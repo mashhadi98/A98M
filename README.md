@@ -47,6 +47,8 @@ Remove-Variable adminName, adminSecret, adminPlain
 
 با فعال بودن این تنظیمات، دستور Seed یا اجرای عادی برنامه حساب مدیر را می‌سازد. ورود را در `/Admin/Account/Login` بررسی کنید. اجرای مجدد با نام همان مدیر بی‌اثر است. پس از تأیید ورود مقادیر `AdminBootstrap:Enabled`، `AdminBootstrap:UserName` و `AdminBootstrap:Password` را از User Secrets حذف کرده و برنامه را دوباره اجرا کنید. در Production همین تنظیمات با متغیرهای محیطی `AdminBootstrap__Enabled`، `AdminBootstrap__UserName` و `AdminBootstrap__Password` تأمین می‌شوند.
 
+برای ساخت مدیر آزمایشی با رمز ساده، `AdminBootstrap__AllowWeakDevelopmentPassword=true` را فقط برای اجرای Seed در محیط Development تنظیم کنید.
+
 ## افزودن Query و تازه‌سازی کش
 
 - Query عمومی را با `IContentCacheQuery<TResult>` تعریف کنید. کلید استانداردشدهٔ آن همهٔ ورودی‌های اثرگذار مانند زبان، عبارت جست‌وجو، فیلتر، ترتیب و شمارهٔ صفحه را دربر بگیرد. Query و DTO خروجی تغییرناپذیر و مستقل از درخواست باشند.

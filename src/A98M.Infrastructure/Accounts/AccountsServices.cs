@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace A98M.Infrastructure.Accounts;
 
@@ -32,6 +33,9 @@ public static class AccountsServices
             .Validate(options => !options.Enabled || (!string.IsNullOrWhiteSpace(options.UserName)
                                                        && !string.IsNullOrWhiteSpace(options.Password)),
                 "Admin bootstrap requires a username and password from configuration.")
+            .Validate<IHostEnvironment>((options, environment) =>
+                    !options.AllowWeakDevelopmentPassword || environment.IsDevelopment(),
+                "The admin bootstrap password exception is available only in Development.")
             .ValidateOnStart();
         services.AddScoped<AccountsSeeder>();
         services.AddScoped<IModuleSeeder>(provider => provider.GetRequiredService<AccountsSeeder>());

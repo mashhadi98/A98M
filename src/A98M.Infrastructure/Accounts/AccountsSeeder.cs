@@ -9,6 +9,7 @@ namespace A98M.Infrastructure.Accounts;
 public sealed class AdminBootstrapOptions
 {
     public bool Enabled { get; init; }
+    public bool AllowWeakDevelopmentPassword { get; init; }
     public string? UserName { get; init; }
     public string? Password { get; init; }
 }
@@ -49,7 +50,15 @@ public sealed class AccountsSeeder(
             throw new InvalidOperationException("Admin bootstrap conflicts with an existing Identity account or role assignment.");
 
         account = new IdentityUser(settings.UserName!);
-        RequireSuccess(await users.CreateAsync(account, settings.Password!));
+        if (settings.AllowWeakDevelopmentPassword)
+        {
+            account.PasswordHash = users.PasswordHasher.HashPassword(account, settings.Password!);
+            RequireSuccess(await users.CreateAsync(account));
+        }
+        else
+        {
+            RequireSuccess(await users.CreateAsync(account, settings.Password!));
+        }
         RequireSuccess(await users.AddToRoleAsync(account, role));
     }
 

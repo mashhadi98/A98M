@@ -14,6 +14,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace A98M.Integration.Tests;
@@ -111,6 +112,51 @@ public sealed partial class WebFoundationTests
             Assert.Equal(HttpStatusCode.Redirect, logout.StatusCode);
             using var afterLogout = await client.GetAsync("/Admin/Health/Ready");
             Assert.Equal(HttpStatusCode.Unauthorized, afterLogout.StatusCode);
+        }
+        finally
+        {
+            await using var cleanup = OpenDatabase(connection);
+            await cleanup.Database.EnsureDeletedAsync();
+            storage.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task AdminSeedAllowsSimplePasswordOnlyInDevelopment()
+    {
+        const string admin = "local-fixture-admin";
+        const string password = "345678";
+        var connection = TestConnection();
+        var storage = Directory.CreateTempSubdirectory("a98m-admin-seed-");
+        try
+        {
+            await using var database = OpenDatabase(connection);
+            await database.Database.MigrateAsync();
+            var settings = new Dictionary<string, string?>
+            {
+                ["Storage:RootPath"] = storage.FullName,
+                ["ConnectionStrings:A98M"] = connection.ConnectionString,
+                ["AdminBootstrap:Enabled"] = "true",
+                ["AdminBootstrap:AllowWeakDevelopmentPassword"] = "true",
+                ["AdminBootstrap:UserName"] = admin,
+                ["AdminBootstrap:Password"] = password
+            };
+            await using (var production = new TestSite(settings, environment: "Production"))
+                Assert.Throws<OptionsValidationException>(() => _ = production.Services);
+            Assert.Empty(await database.Users.AsNoTracking().ToListAsync());
+
+            await using var development = new TestSite(settings, environment: "Development");
+            using var client = CreateClient(development);
+            var token = AntiforgeryToken(await client.GetStringAsync("/Admin/Account/Login"));
+            using var login = await SubmitLoginAsync(client, admin, password, token);
+            Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+
+            await using var scope = development.Services.CreateAsyncScope();
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+            var account = Assert.Single(await users.GetUsersInRoleAsync(AccountsServices.AdminRole));
+            Assert.Equal(admin, account.UserName);
+            var ordinaryAccount = await users.CreateAsync(new IdentityUser("ordinary-fixture"), password);
+            Assert.False(ordinaryAccount.Succeeded);
         }
         finally
         {
