@@ -1,0 +1,21 @@
+@model A98M.Web.Areas.Admin.Models.BlogSeoForm
+@{
+    ViewData["Title"] = "Blog SEO";
+}
+@section Scripts {
+    <script type="module" src="~/admin-assets/editor.js" asp-append-version="true"></script>
+}
+<h1>Blog SEO</h1>
+<nav class="nav nav-pills mb-3" aria-label="SEO language">
+    <a class="nav-link @(Model.Culture == "fa" ? "active" : "")" asp-action="Edit" asp-route-culture="fa">فارسی</a>
+    <a class="nav-link @(Model.Culture == "en" ? "active" : "")" asp-action="Edit" asp-route-culture="en">English</a>
+</nav>
+<form asp-action="Save" asp-route-culture="@Model.Culture" method="post" class="card card-body" data-blog-edit>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <input asp-for="Culture" type="hidden">
+    <input asp-for="EditToken" type="hidden">
+    <input asp-for="Version" type="hidden">
+    <partial name="_BlogMedia" model="Model" />
+    <partial name="_BlogSeo" model="Model" />
+    <div><button class="btn btn-primary">Save</button></div>
+</form>

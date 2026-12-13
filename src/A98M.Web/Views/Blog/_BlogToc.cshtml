@@ -1,0 +1,8 @@
+@using A98M.Web.Blog
+@model IReadOnlyList<BlogHeading>
+<ul class="blog-toc">
+    @foreach (var heading in Model)
+    {
+        <li class="level-@heading.Level"><a href="#@heading.Id">@heading.Title</a></li>
+    }
+</ul>

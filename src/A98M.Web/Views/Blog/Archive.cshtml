@@ -1,0 +1,127 @@
+@using A98M.Application.Blog
+@using A98M.Domain.Blog
+@using A98M.Web.Blog
+@using Microsoft.AspNetCore.WebUtilities
+@model BlogArchiveModel
+@{
+    var request = Model.Query;
+    var page = Model.Page;
+    var isFa = request.Culture == "fa";
+    var basePath = BlogRoutes.Page(request.Culture, request.Kind, request.Slug);
+    var last = (int)Math.Ceiling(page.Total / 12d);
+    string PageUrl(int number) => QueryHelpers.AddQueryString(basePath, new Dictionary<string, string?>
+    {
+        ["q"] = request.Search, ["category"] = request.Category, ["tag"] = request.Tag,
+        ["sort"] = request.Sort != "newest" ? request.Sort : null, ["page"] = number > 1 ? number.ToString() : null
+    });
+}
+@if (request.Kind != BlogKind.Landing)
+{
+    <nav class="blog-breadcrumb" aria-label="@(isFa ? "مسیر صفحه" : "Breadcrumb")">
+        <a href="@BlogRoutes.Page(request.Culture)">@(isFa ? "بلاگ" : "Blog")</a>
+        <span aria-current="page">@(page.Heading)</span>
+    </nav>
+}
+<h1>@(page.Heading)</h1>
+<form class="blog-filters" method="get" action="@basePath">
+    <label>
+        @(isFa ? "جست‌وجو" : "Search")
+        <input type="search" name="q" value="@request.Search" maxlength="120">
+    </label>
+    @if (request.Kind != BlogKind.Category)
+    {
+        <label>
+            @(isFa ? "دسته" : "Category")
+            <select name="category">
+                <option value="">@(isFa ? "همه" : "All")</option>
+                @foreach (var entry in page.Categories ?? [])
+                {
+                    <option value="@entry.Slug" selected="@(request.Category == entry.Slug)">@entry.Name</option>
+                }
+            </select>
+        </label>
+    }
+    @if (request.Kind != BlogKind.Tag)
+    {
+        <label>
+            @(isFa ? "برچسب" : "Tag")
+            <select name="tag">
+                <option value="">@(isFa ? "همه" : "All")</option>
+                @foreach (var entry in page.Tags ?? [])
+                {
+                    <option value="@entry.Slug" selected="@(request.Tag == entry.Slug)">@entry.Name</option>
+                }
+            </select>
+        </label>
+    }
+    <label>
+        @(isFa ? "مرتب‌سازی" : "Sort")
+        <select name="sort">
+            <option value="newest" selected="@(request.Sort == "newest")">@(isFa ? "جدیدترین" : "Newest")</option>
+            <option value="oldest" selected="@(request.Sort == "oldest")">@(isFa ? "قدیمی‌ترین" : "Oldest")</option>
+            <option value="most-viewed" selected="@(request.Sort == "most-viewed")">@(isFa ? "پربازدیدترین" : "Most viewed")</option>
+        </select>
+    </label>
+    <button type="submit">@(isFa ? "اعمال" : "Apply")</button>
+</form>
+@if (page.Items!.Count == 0)
+{
+    <p class="blog-empty">@(isFa ? "مقاله‌ای پیدا نشد." : "No articles found.")
+        @if (request.Filtered)
+        {
+            <a href="@basePath">@(isFa ? "پاک کردن فیلترها" : "Clear filters")</a>
+        }
+    </p>
+}
+else
+{
+    <div class="blog-grid">
+        @foreach (var item in page.Items)
+        {
+            <article class="blog-card">
+                @if (item.Cover is { } cover)
+                {
+                    <a href="@BlogRoutes.Page(request.Culture, BlogKind.Article, item.Slug)" tabindex="-1" aria-hidden="true">
+                        <partial name="_BlogCover" model="cover" />
+                    </a>
+                }
+                <div class="blog-card-main">
+                    <a class="blog-kicker" href="@BlogRoutes.Page(request.Culture, BlogKind.Category, item.CategorySlug)">@item.Category</a>
+                    <h2><a href="@BlogRoutes.Page(request.Culture, BlogKind.Article, item.Slug)">@item.Title</a></h2>
+                    <p>@item.Summary</p>
+                    <div class="blog-meta">
+                        <time datetime="@BlogDates.Iso(item.Date)">@BlogDates.Date(item.Date, request.Culture)</time>
+                        <span>@Model.Views.GetValueOrDefault(item.Id) @(isFa ? "بازدید" : "views")</span>
+                    </div>
+                    @if (item.Tags.Count > 0)
+                    {
+                        <div class="blog-tags">
+                            @foreach (var entry in item.Tags.Take(2))
+                            {
+                                <a href="@BlogRoutes.Page(request.Culture, BlogKind.Tag, entry.Slug)">@entry.Name</a>
+                            }
+                        </div>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+}
+@if (last > 1)
+{
+    <nav class="blog-pagination" aria-label="@(isFa ? "صفحه‌بندی" : "Pagination")">
+        @if (request.Page > 1)
+        {
+            <a href="@PageUrl(request.Page - 1)">@(isFa ? "قبلی" : "Previous")</a>
+        }
+        @for (var index = Math.Max(1, request.Page - 2); index <= Math.Min(last, request.Page + 2); index++)
+        {
+            if (index == request.Page) { <span aria-current="page">@index</span> }
+            else { <a href="@PageUrl(index)">@index</a> }
+        }
+        @if (request.Page < last)
+        {
+            <a href="@PageUrl(request.Page + 1)">@(isFa ? "بعدی" : "Next")</a>
+        }
+    </nav>
+}

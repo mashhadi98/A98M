@@ -1,0 +1,13 @@
+@using A98M.Application.Blog
+@using A98M.Web.Blog
+@model BlogImage
+@{
+    var size = Model.Sizes.LastOrDefault();
+    var eager = ViewData["Eager"] is true;
+}
+@if (size is not null)
+{
+    <img class="blog-cover" width="@size.Width" height="@size.Height" src="@BlogRoutes.Image(Model.Id, size.Width)"
+         srcset="@BlogBodyRenderer.ImageSrcSet(Model)" sizes="@(eager ? "(max-width: 760px) 100vw, 760px" : "(max-width: 560px) 100vw, (max-width: 890px) 50vw, 33vw")"
+         alt="@Model.Alt" loading="@(eager ? "eager" : "lazy")" fetchpriority="@(eager ? "high" : "auto")" decoding="async">
+}

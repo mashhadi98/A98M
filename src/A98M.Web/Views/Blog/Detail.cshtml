@@ -1,0 +1,98 @@
+@using A98M.Application.Blog
+@using A98M.Domain.Blog
+@using A98M.Web.Blog
+@model BlogDetailModel
+@{
+    var article = Model.Article.Article;
+    var isFa = Model.Culture == "fa";
+    var seo = (BlogHead)ViewData["BlogHead"]!;
+    var share = seo.Absolute(BlogRoutes.Page(Model.Culture, BlogKind.Article, article.Slug));
+    var escaped = Uri.EscapeDataString(share);
+}
+@section Scripts {
+    <script defer src="~/js/blog.js" asp-append-version="true"></script>
+}
+<div class="blog-progress" aria-hidden="true"><div data-reading-progress></div></div>
+<nav class="blog-breadcrumb" aria-label="@(isFa ? "مسیر صفحه" : "Breadcrumb")">
+    <a href="@BlogRoutes.Page(Model.Culture)">@(isFa ? "بلاگ" : "Blog")</a>
+    <a href="@BlogRoutes.Page(Model.Culture, BlogKind.Category, article.CategorySlug)">@article.Category</a>
+    <span aria-current="page">@article.Title</span>
+</nav>
+<header class="blog-article-header">
+    <h1>@article.Title</h1>
+    <div class="blog-meta">
+        <time datetime="@BlogDates.Iso(article.Date)">@BlogDates.Date(article.Date, Model.Culture)</time>
+        <span>@Model.Body.ReadingMinutes @(isFa ? "دقیقه مطالعه" : "min read")</span>
+        <span>@Model.Views @(isFa ? "بازدید" : "views")</span>
+    </div>
+    @if (Model.Article.Modified > article.Date)
+    {
+        <p class="blog-meta">@(isFa ? "آخرین ویرایش" : "Last updated")
+            <time datetime="@BlogDates.Iso(Model.Article.Modified)">@BlogDates.Date(Model.Article.Modified, Model.Culture)</time>
+        </p>
+    }
+    @if (article.Tags.Count > 0)
+    {
+        <div class="blog-tags">
+            @foreach (var tag in article.Tags)
+            {
+                <a href="@BlogRoutes.Page(Model.Culture, BlogKind.Tag, tag.Slug)">@tag.Name</a>
+            }
+        </div>
+    }
+</header>
+@if (article.Cover is { } cover)
+{
+    <figure class="blog-hero">
+        <partial name="_BlogCover" model="cover" view-data='new ViewDataDictionary(ViewData) { ["Eager"] = true }' />
+        @if (cover.Caption is { } caption) { <figcaption>@caption</figcaption> }
+    </figure>
+}
+<div class="blog-article-grid">
+    <article>
+        @if (Model.Body.Headings.Count > 0)
+        {
+            <details class="blog-toc-mobile">
+                <summary>@(isFa ? "فهرست مطالب" : "In this article")</summary>
+                <partial name="_BlogToc" model="Model.Body.Headings" />
+            </details>
+        }
+        <div class="blog-prose" data-reading-article>@Html.Raw(Model.Body.Html)</div>
+        <div class="blog-share">
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url=@escaped" rel="noopener noreferrer" target="_blank">LinkedIn</a>
+            <a href="https://t.me/share/url?url=@escaped" rel="noopener noreferrer" target="_blank">Telegram</a>
+            <button type="button" data-copy-url="@share" data-copied="@(isFa ? "کپی شد" : "Copied")">
+                @(isFa ? "کپی پیوند" : "Copy link")
+            </button>
+        </div>
+    </article>
+    <aside class="blog-aside">
+        @if (Model.Body.Headings.Count > 0)
+        {
+            <div class="blog-toc-desktop">
+                <h2>@(isFa ? "فهرست مطالب" : "In this article")</h2>
+                <partial name="_BlogToc" model="Model.Body.Headings" />
+            </div>
+        }
+        @if (Model.Article.Related.Count > 0)
+        {
+            <h2>@(isFa ? "مقاله‌های پیشنهادی" : "Related articles")</h2>
+            <ul>
+                @foreach (var related in Model.Article.Related)
+                {
+                    <li><a href="@BlogRoutes.Page(Model.Culture, BlogKind.Article, related.Slug)">@related.Title</a></li>
+                }
+            </ul>
+        }
+        @if (Model.Categories.Count > 0)
+        {
+            <h2>@(isFa ? "دسته‌ها" : "Categories")</h2>
+            <ul>
+                @foreach (var category in Model.Categories)
+                {
+                    <li><a href="@BlogRoutes.Page(Model.Culture, BlogKind.Category, category.Slug)">@category.Name</a></li>
+                }
+            </ul>
+        }
+    </aside>
+</div>

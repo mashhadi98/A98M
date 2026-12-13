@@ -1,0 +1,42 @@
+@using A98M.Application.Blog
+@using A98M.Web.Blog
+@model BlogHead
+@{
+    var seo = Model.Seo;
+    var url = Model.Absolute(seo.CanonicalPath);
+}
+<meta name="description" content="@seo.Description">
+<meta name="robots" content="@(seo.NoIndex ? "noindex,follow" : "index,follow")">
+<link rel="canonical" href="@url">
+@if (seo.AlternatePath is { } alternative)
+{
+    <link rel="alternate" hreflang="@Model.Culture" href="@url">
+    <link rel="alternate" hreflang="@BlogRoutes.OtherCulture(Model.Culture)" href="@Model.Absolute(alternative)">
+}
+<meta property="og:type" content="@(Model.Published is null ? "website" : "article")">
+<meta property="og:url" content="@url">
+<meta property="og:title" content="@seo.SocialTitle">
+<meta property="og:description" content="@seo.SocialDescription">
+<meta property="og:locale" content="@(Model.Culture == "fa" ? "fa_IR" : "en_US")">
+<meta name="twitter:card" content="@(seo.Image is null ? "summary" : "summary_large_image")">
+<meta name="twitter:title" content="@seo.SocialTitle">
+<meta name="twitter:description" content="@seo.SocialDescription">
+@if (seo.Image is { } image && image.Sizes.LastOrDefault() is { } size)
+{
+    var imageUrl = Model.Absolute(BlogRoutes.Image(image.Id, size.Width));
+    <meta property="og:image" content="@imageUrl">
+    <meta property="og:image:alt" content="@image.Alt">
+    <meta property="og:image:width" content="@size.Width">
+    <meta property="og:image:height" content="@size.Height">
+    <meta name="twitter:image" content="@imageUrl">
+    <meta name="twitter:image:alt" content="@image.Alt">
+}
+@if (Model.Published is not null)
+{
+    <meta property="article:published_time" content="@Model.Published">
+    <meta property="article:modified_time" content="@Model.Modified">
+}
+@if (Model.StructuredData is { } structured)
+{
+    <script type="application/ld+json">@Html.Raw(structured)</script>
+}

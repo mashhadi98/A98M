@@ -1,0 +1,93 @@
+@using A98M.Application.Blog
+@using A98M.Domain.Blog
+@model AdminArticles
+@inject TimeProvider Clock
+@{
+    ViewData["Title"] = "Articles";
+    var culture = Context.Request.Query["culture"].ToString();
+    var q = Context.Request.Query["q"].ToString();
+    var status = Context.Request.Query["status"].ToString();
+    var now = Clock.GetUtcNow();
+}
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="mb-0">Articles</h1>
+    <a class="btn btn-primary" asp-action="Create">New article</a>
+</div>
+<form method="get" class="card card-body mb-3">
+    <div class="row g-2">
+        <div class="col-md">
+            <label for="article-q" class="form-label">Search</label>
+            <input id="article-q" class="form-control" name="q" value="@q">
+        </div>
+        <div class="col-md">
+            <label for="article-language" class="form-label">Language</label>
+            <select id="article-language" class="form-select" name="culture">
+                <option value="">All languages</option>
+                <option value="fa" selected="@(culture == "fa")">Persian</option>
+                <option value="en" selected="@(culture == "en")">English</option>
+            </select>
+        </div>
+        <div class="col-md">
+            <label for="article-status" class="form-label">Status</label>
+            <select id="article-status" class="form-select" name="status">
+                <option value="">All statuses</option>
+                @foreach (var item in new[] { "published", "scheduled", "draft", "unpublished" })
+                {
+                    <option value="@item" selected="@(status == item)">@item</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-auto align-self-end"><button class="btn btn-outline-primary">Filter</button></div>
+    </div>
+</form>
+<div class="card table-responsive">
+    <table class="table table-hover mb-0">
+        <thead><tr><th>Title</th><th>Language</th><th>Status</th><th>Publication (Tehran)</th><th>Actions</th></tr></thead>
+        <tbody>
+        @foreach (var article in Model.Items)
+        {
+            var scheduled = article.Status == PublicationStatus.Published && !article.IsPublic(now);
+            var version = Convert.ToBase64String(article.Version);
+            <tr>
+                <td dir="auto">@article.Title</td>
+                <td>@article.Culture</td>
+                <td><span class="badge text-bg-secondary">@(scheduled ? "Scheduled draft" : article.Status.ToString())</span></td>
+                <td>@(article.PublishAtUtc is { } time ? A98M.Web.Blog.BlogDates.TehranLabel(time) : "—")</td>
+                <td>
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@article.Id">Edit</a>
+                    @if (article.IsPublic(now))
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" href="@BlogRoutes.Page(article.Culture, BlogKind.Article, article.Slug)" target="_blank" rel="noopener">View site</a>
+                    }
+                    @if (article.Status != PublicationStatus.Draft)
+                    {
+                        var operation = article.Status == PublicationStatus.Unpublished ? "publish" : "unpublish";
+                        <form asp-action="Change" asp-route-id="@article.Id" asp-route-operation="@operation"
+                              method="post" class="d-inline">
+                            <input type="hidden" name="version" value="@version">
+                            <button class="btn btn-sm btn-outline-secondary">@(scheduled ? "Cancel schedule" : operation)</button>
+                        </form>
+                    }
+                    <form asp-action="Change" asp-route-id="@article.Id" asp-route-operation="delete" method="post"
+                          class="d-inline" data-confirm="Permanently delete this article?">
+                        <input type="hidden" name="version" value="@version">
+                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (Model.Items.Count == 0) { <p class="p-3 mb-0">No articles match this view.</p> }
+</div>
+<nav aria-label="Article pages" class="d-flex gap-3 mt-3">
+    @if (Model.Page > 1)
+    {
+        <a asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-culture="@culture" asp-route-q="@q" asp-route-status="@status">Previous</a>
+    }
+    <span>Page @Model.Page</span>
+    @if (Model.Total > Model.Page * 20)
+    {
+        <a asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-culture="@culture" asp-route-q="@q" asp-route-status="@status">Next</a>
+    }
+</nav>

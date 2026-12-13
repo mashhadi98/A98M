@@ -1,0 +1,35 @@
+@model A98M.Web.Areas.Admin.Models.BlogSeoForm
+<fieldset class="border rounded p-3 my-4">
+    <legend class="float-none w-auto px-2 fs-5">Search and social settings</legend>
+    <label asp-for="SeoTitle" class="form-label">SEO title</label>
+    <input asp-for="SeoTitle" class="form-control mb-2">
+    <label asp-for="SeoDescription" class="form-label">Meta description</label>
+    <textarea asp-for="SeoDescription" class="form-control mb-3" rows="2"></textarea>
+    <div class="border rounded bg-body-secondary p-3 mb-3" data-seo-preview>
+        <small class="text-body-secondary">Search preview</small>
+        <strong class="d-block text-primary"></strong>
+        <p class="mb-0"></p>
+    </div>
+    <label asp-for="SocialTitle" class="form-label">Social title</label>
+    <input asp-for="SocialTitle" class="form-control mb-2">
+    <label asp-for="SocialDescription" class="form-label">Social description</label>
+    <textarea asp-for="SocialDescription" class="form-control mb-2" rows="2"></textarea>
+    <label asp-for="SocialImageId" class="form-label">Social image</label>
+    <select asp-for="SocialImageId" class="form-select mb-2" data-image-picker>
+        <option value="">Default image</option>
+        @foreach (var image in Model.AvailableImages)
+        {
+            <option value="@image.Id">@(string.IsNullOrEmpty(image.Alt) ? image.Id.ToString()[..8] : image.Alt)</option>
+        }
+    </select>
+    <div class="border rounded bg-body-secondary p-3 mb-3" data-social-preview>
+        <small class="text-body-secondary">Social preview</small>
+        <img class="d-block rounded my-2" width="160" alt="" hidden>
+        <strong class="d-block"></strong>
+        <p class="mb-0"></p>
+    </div>
+    <div class="form-check">
+        <input asp-for="NoIndex" class="form-check-input">
+        <label asp-for="NoIndex" class="form-check-label">Exclude from search engine indexing</label>
+    </div>
+</fieldset>

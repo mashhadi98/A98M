@@ -1,0 +1,37 @@
+@using A98M.Application.Blog
+@using A98M.Web.Blog
+@{
+    var language = Context.Request.RouteValues["culture"] as string ?? "fa";
+    var direction = language == "fa" ? "rtl" : "ltr";
+    var head = ViewData["BlogHead"] as BlogHead;
+}
+<!doctype html>
+<html lang="@language" dir="@direction">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@(head?.Seo.Title ?? ViewData["Title"])</title>
+    @if (head is not null)
+    {
+        <partial name="_BlogHead" model="head" />
+        <link rel="stylesheet" href="~/css/blog.css" asp-append-version="true">
+    }
+</head>
+<body>
+    @if (head is not null)
+    {
+        <header class="blog-header">
+            <nav class="blog-shell blog-header-inner" aria-label="@(language == "fa" ? "پیمایش" : "Site navigation")">
+                <a class="blog-brand" href="/@language">A98M</a>
+                <a href="@BlogRoutes.Page(language)">@(language == "fa" ? "بلاگ" : "Blog")</a>
+                <a class="blog-language" href="@(head.Seo.AlternatePath ?? "/" + BlogRoutes.OtherCulture(language))"
+                   lang="@BlogRoutes.OtherCulture(language)">@(language == "fa" ? "English" : "فارسی")</a>
+            </nav>
+        </header>
+    }
+    <main class="@(head is null ? "" : "blog-shell blog-main")">
+        @RenderBody()
+    </main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

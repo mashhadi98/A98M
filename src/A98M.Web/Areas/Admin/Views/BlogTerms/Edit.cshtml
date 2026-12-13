@@ -1,0 +1,41 @@
+@model A98M.Web.Areas.Admin.Models.BlogTermForm
+@{
+    ViewData["Title"] = $"{(Model.Id is null ? "New" : "Edit")} {Model.Kind.ToString().ToLowerInvariant()}";
+}
+@section Scripts {
+    <script type="module" src="~/admin-assets/editor.js" asp-append-version="true"></script>
+}
+<h1>@ViewData["Title"]</h1>
+<a class="d-inline-block mb-3" asp-action="Index" asp-route-kind="@Model.Kind">Back to list</a>
+<form asp-action="Save" asp-route-kind="@Model.Kind" method="post" class="card card-body" data-blog-edit>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <input asp-for="Id" type="hidden">
+    <input asp-for="Version" type="hidden">
+    <input asp-for="EditToken" type="hidden">
+    <label asp-for="Culture" class="form-label">Language</label>
+    @if (Model.Id is null)
+    {
+        <select asp-for="Culture" class="form-select mb-3">
+            <option value="fa">فارسی</option><option value="en">English</option>
+        </select>
+    }
+    else
+    {
+        <input asp-for="Culture" class="form-control mb-3" readonly>
+    }
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control mb-3" required maxlength="160" dir="auto">
+    <label asp-for="Slug" class="form-label"></label>
+    <input asp-for="Slug" class="form-control mb-3" placeholder="Generated from the name if blank">
+    <label asp-for="AlternateId" class="form-label">Equivalent entry in the other language</label>
+    <select asp-for="AlternateId" class="form-select mb-3" data-article-language="opposite">
+        <option value="">None</option>
+        @foreach (var term in Model.Alternates)
+        {
+            <option value="@term.Id" data-culture="@term.Culture">[@term.Culture] @term.Name</option>
+        }
+    </select>
+    <partial name="_BlogMedia" model="Model" />
+    <partial name="_BlogSeo" model="Model" />
+    <div><button class="btn btn-primary">Save</button></div>
+</form>

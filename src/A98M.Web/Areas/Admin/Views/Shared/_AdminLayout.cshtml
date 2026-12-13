@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>@ViewData["Title"] · A98M Admin</title>
+    <link rel="stylesheet" href="~/admin-assets/adminlte.css" asp-append-version="true">
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="app-wrapper">
+        <nav class="app-header navbar navbar-expand bg-body">
+            <div class="container-fluid">
+                <button class="btn btn-outline-secondary" data-lte-toggle="sidebar" type="button" aria-label="Toggle navigation">Menu</button>
+                <a class="navbar-brand ms-3" href="/Admin">A98M Admin</a>
+                <form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post" class="ms-auto">
+                    <button class="btn btn-outline-secondary" type="submit">Sign out</button>
+                </form>
+            </div>
+        </nav>
+        <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+            <div class="sidebar-brand">
+                <a class="brand-link" href="/Admin"><span class="brand-text">A98M</span></a>
+            </div>
+            <nav class="sidebar-wrapper p-3" aria-label="Admin navigation">
+                <ul class="nav sidebar-menu flex-column">
+                    <li class="nav-item"><a class="nav-link" href="/Admin">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Admin/Blog/Articles">Articles</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Admin/Blog/Terms/Category">Categories</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Admin/Blog/Terms/Tag">Tags</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Admin/Blog/Settings/fa">Blog SEO</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <main class="app-main">
+            <div class="app-content py-4">
+                <div class="container-fluid">
+                    @if (TempData["BlogMessage"] is string message)
+                    {
+                        <div class="alert alert-info" role="status">@message</div>
+                    }
+                    @if (TempData["BlogError"] is string error)
+                    {
+                        <div class="alert alert-danger" role="alert">@error</div>
+                    }
+                    @RenderBody()
+                </div>
+            </div>
+        </main>
+    </div>
+}
+else
+{
+    <main class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-4">@RenderBody()</div>
+        </div>
+    </main>
+}
+<script type="module" src="~/admin-assets/admin.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

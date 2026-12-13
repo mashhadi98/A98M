@@ -1,0 +1,12 @@
+{
+  "name": "a98m-admin",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "@milkdown/crepe": "7.25.0",
+    "admin-lte": "4.10.5",
+    "bootstrap": "5.3.8"
+  },
+  "devDependencies": { "esbuild-wasm": "0.28.2" }
+}

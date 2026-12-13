@@ -1,0 +1,64 @@
+@using A98M.Domain.Blog
+@model IReadOnlyList<BlogTerm>
+@{
+    var kind = (BlogKind)ViewData["Kind"]!;
+    ViewData["Title"] = kind == BlogKind.Category ? "Categories" : "Tags";
+    var page = (int)ViewData["Page"]!;
+    var total = (int)ViewData["Total"]!;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">@ViewData["Title"]</h1>
+    <a class="btn btn-primary" asp-action="Create" asp-route-kind="@kind">New @kind.ToString().ToLowerInvariant()</a>
+</div>
+<form method="get" class="card card-body mb-3">
+    <div class="row g-2">
+        <div class="col-md">
+            <label for="term-q" class="form-label">Search</label>
+            <input id="term-q" name="q" class="form-control" value="@ViewData["Search"]">
+        </div>
+        <div class="col-md">
+            <label for="term-language" class="form-label">Language</label>
+            <select id="term-language" name="culture" class="form-select">
+                <option value="">All languages</option>
+                <option value="fa" selected="@((string?)ViewData["Culture"] == "fa")">Persian</option>
+                <option value="en" selected="@((string?)ViewData["Culture"] == "en")">English</option>
+            </select>
+        </div>
+        <div class="col-md-auto align-self-end"><button class="btn btn-outline-primary">Filter</button></div>
+    </div>
+</form>
+<div class="card table-responsive">
+    <table class="table table-hover mb-0">
+        <thead><tr><th>Name</th><th>Language</th><th>Slug</th><th>Actions</th></tr></thead>
+        <tbody>
+        @foreach (var term in Model)
+        {
+            <tr>
+                <td dir="auto">@term.Name</td><td>@term.Culture</td><td dir="auto">@term.Slug</td>
+                <td>
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-kind="@kind" asp-route-id="@term.Id">Edit</a>
+                    <form asp-action="Delete" asp-route-kind="@kind" asp-route-id="@term.Id" method="post"
+                          class="d-inline" data-confirm="Permanently delete this entry?">
+                        <input type="hidden" name="version" value="@Convert.ToBase64String(term.Version)">
+                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (Model.Count == 0) { <p class="p-3 mb-0">No entries match this view.</p> }
+</div>
+<nav aria-label="Term pages" class="d-flex gap-3 mt-3">
+    @if (page > 1)
+    {
+        <a asp-action="Index" asp-route-kind="@kind" asp-route-page="@(page - 1)"
+           asp-route-culture="@ViewData["Culture"]" asp-route-q="@ViewData["Search"]">Previous</a>
+    }
+    <span>Page @(page)</span>
+    @if (total > page * 20)
+    {
+        <a asp-action="Index" asp-route-kind="@kind" asp-route-page="@(page + 1)"
+           asp-route-culture="@ViewData["Culture"]" asp-route-q="@ViewData["Search"]">Next</a>
+    }
+</nav>

@@ -1,0 +1,24 @@
+@using A98M.Application.Blog
+@model A98M.Web.Areas.Admin.Models.BlogSeoForm
+<fieldset class="border rounded p-3 my-4">
+    <legend class="float-none w-auto px-2 fs-5">Images</legend>
+    <label class="form-label" for="blog-image-upload">Upload to this site</label>
+    <input id="blog-image-upload" type="file" class="form-control mb-3" data-image-upload multiple
+           accept="image/png,image/jpeg,image/webp">
+    <div data-image-list>
+        @foreach (var image in Model.AvailableImages)
+        {
+            var text = Model.Images[image.Id];
+            <div class="border rounded p-2 mb-2" data-image-id="@image.Id">
+                <img src="@BlogRoutes.Image(image.Id, admin: true)" width="100" alt="@image.Alt">
+                <label class="d-block">Alternative text
+                    <input class="form-control" name="Images[@image.Id].Alt" value="@text.Alt" maxlength="250">
+                </label>
+                <label class="d-block">Caption
+                    <input class="form-control" name="Images[@image.Id].Caption" value="@text.Caption" maxlength="500">
+                </label>
+            </div>
+        }
+    </div>
+    <p class="text-body-secondary mb-0" data-editor-feedback role="status" aria-live="polite"></p>
+</fieldset>

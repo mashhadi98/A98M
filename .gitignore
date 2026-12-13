@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.local/
+artifacts/
+TestResults/
+*.user
+*.pubxml.user
+*.pfx
+appsettings.*.local.json
+node_modules/
+src/A98M.Web/wwwroot/admin-assets/
