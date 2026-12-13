@@ -17,7 +17,7 @@ dotnet tool run dotnet-ef database update --project src/A98M.Infrastructure --st
 dotnet run --project src/A98M.Web
 ```
 
-- `https://localhost:7188/` به `/fa` هدایت می‌شود.
+- `https://localhost:7188/` به `/fa` هدایت می‌شود. `http://localhost:8088/` به HTTPS هدایت می‌شود.
 - `/fa` و `/en` داده‌های هشت بخش صفحهٔ اصلی را از Query کش‌شدهٔ همان زبان می‌خوانند. نمای پایه فعلاً بخش مسیر شغلی را نمایش می‌دهد. `/Admin` ورودی بخش مدیر است.
 - تصویر Hero هر زبان از `/Admin/Homepage/fa/Portrait` و `/Admin/Homepage/en/Portrait` مدیریت می‌شود. آپلود برای پیش‌نمایش موقت است و تا ذخیرهٔ فرم در صفحهٔ عمومی نمایش داده نمی‌شود.
 - `/fa/blog` و `/en/blog` آرشیو عمومی هستند. مقاله، دسته، برچسب و SEO آرشیو در منوی پنل مدیریت قرار دارند.
