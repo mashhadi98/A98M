@@ -1,0 +1,98 @@
+@using A98M.Application.Portfolio
+@model A98M.Web.Areas.Admin.Models.ProjectForm
+@{
+    ViewData["Title"] = Model.Id is null ? "New case study" : "Edit case study";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/admin-assets/editor.css" asp-append-version="true">
+}
+@section Scripts {
+    <script type="module" src="~/admin-assets/editor.js" asp-append-version="true"></script>
+}
+<h1>@ViewData["Title"]</h1>
+<div class="mb-3 d-flex gap-3">
+    <a asp-action="Index">Back to projects</a>
+    @if (Model.Id is not null && Model.Slug is { Length: > 0 } slug)
+    {
+        <a href="@PortfolioRoutes.Page(Model.Culture, slug)" target="_blank" rel="noopener noreferrer">View on site</a>
+    }
+</div>
+<form asp-action="Save" method="post" class="card card-body" data-project-edit>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <input asp-for="Id" type="hidden">
+    <input asp-for="Version" type="hidden">
+    <input asp-for="EditToken" type="hidden">
+
+    <label asp-for="Culture" class="form-label">Language</label>
+    @if (Model.Id is null)
+    {
+        <select asp-for="Culture" class="form-select mb-3">
+            <option value="fa">فارسی</option>
+            <option value="en">English</option>
+        </select>
+    }
+    else
+    {
+        <input asp-for="Culture" class="form-control mb-3" readonly>
+    }
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="form-control mb-3" required maxlength="220" dir="auto">
+    <label asp-for="Slug" class="form-label"></label>
+    <input asp-for="Slug" class="form-control mb-3" placeholder="Generated from the title if blank" dir="auto">
+    <label asp-for="Summary" class="form-label"></label>
+    <textarea asp-for="Summary" class="form-control mb-3" rows="3" required maxlength="500" dir="auto"></textarea>
+    <label asp-for="CategoryLabel" class="form-label">Category label</label>
+    <input asp-for="CategoryLabel" class="form-control mb-3" maxlength="160" dir="auto">
+    <label asp-for="Role" class="form-label"></label>
+    <input asp-for="Role" class="form-control mb-3" required maxlength="160" dir="auto">
+
+    <label class="form-label" for="technology-suggestion">Add a technology</label>
+    <div class="input-group mb-2">
+        <input id="technology-suggestion" class="form-control" list="technology-suggestions" maxlength="100"
+               data-technology-input autocomplete="off">
+        <button type="button" class="btn btn-outline-secondary" data-add-technology>Add</button>
+    </div>
+    <datalist id="technology-suggestions">
+        @foreach (var technology in Model.Suggestions)
+        {
+            <option value="@technology"></option>
+        }
+    </datalist>
+    <label asp-for="Technologies" class="form-label">Technologies, one per line in display order</label>
+    <textarea asp-for="Technologies" class="form-control mb-3" rows="4" dir="auto"></textarea>
+
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <label asp-for="Markdown" class="form-label mb-0">Case study</label>
+        <button type="button" class="btn btn-outline-secondary btn-sm ms-auto" data-editor-toggle>Edit Markdown</button>
+    </div>
+    <div class="border rounded mb-2" data-visual-editor hidden></div>
+    <textarea asp-for="Markdown" class="form-control mb-2" rows="12" data-markdown></textarea>
+    <div class="mb-3">
+        <button type="button" class="btn btn-outline-primary btn-sm" data-preview-refresh>Preview case study</button>
+        <div class="mt-2 overflow-auto" data-preview aria-live="polite"></div>
+    </div>
+    <label asp-for="DemoUrl" class="form-label">Demo URL</label>
+    <input asp-for="DemoUrl" class="form-control mb-3" type="url">
+    <label asp-for="GithubUrl" class="form-label">GitHub URL</label>
+    <input asp-for="GithubUrl" class="form-control mb-3" type="url">
+
+    <partial name="_BlogMedia" model="Model" />
+    <label asp-for="CoverId" class="form-label">Cover image (required)</label>
+    <select asp-for="CoverId" class="form-select mb-3" data-image-picker>
+        <option value="">Choose an uploaded image</option>
+        @foreach (var image in Model.AvailableImages)
+        {
+            <option value="@image.Id">@(string.IsNullOrEmpty(image.Alt) ? image.Id.ToString()[..8] : image.Alt)</option>
+        }
+    </select>
+    <label asp-for="AlternateId" class="form-label">Equivalent project in the other language</label>
+    <select asp-for="AlternateId" class="form-select mb-3" data-article-language="opposite">
+        <option value="">None</option>
+        @foreach (var project in Model.Alternates)
+        {
+            <option value="@project.Id" data-culture="@project.Culture">[@project.Culture] @project.Title</option>
+        }
+    </select>
+    <partial name="_BlogSeo" model="Model" />
+    <div><button class="btn btn-primary" type="submit">@(Model.Id is null ? "Save and publish" : "Save changes")</button></div>
+</form>

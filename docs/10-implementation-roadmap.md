@@ -25,6 +25,7 @@
 ### Sprint B — CMS و رسانه [P0]
 - [x] B01: مدیریت Article/Category/Tag با AdminLTE و Milkdown، آپلود و رندر Markdown سمت سرور، انتشار فوری و زمان‌دار، خروج از انتشار و حذف، SEO مقاله و آرشیوهای بلاگ.
 - [ ] B02: Project CRUD/manual sort/featured، Experience CRUD و Homepage per-language data.
+  - [x] تحویل اول B02: مدیریت Case Studies، ترتیب عمومی و شاخص هر زبان، صفحات عمومی و SEO پروژه‌ها.
 - [ ] B03: WebP images/alt/caption/cleanup/secure upload + Admin forms/tables.
 - [ ] B04: Content cache invalidation tests, redirects 301 & tombstone 410.
 

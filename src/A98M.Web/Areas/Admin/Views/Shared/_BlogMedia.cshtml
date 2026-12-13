@@ -1,4 +1,3 @@
-@using A98M.Application.Blog
 @model A98M.Web.Areas.Admin.Models.BlogSeoForm
 <fieldset class="border rounded p-3 my-4">
     <legend class="float-none w-auto px-2 fs-5">Images</legend>
@@ -10,7 +9,7 @@
         {
             var text = Model.Images[image.Id];
             <div class="border rounded p-2 mb-2" data-image-id="@image.Id">
-                <img src="@BlogRoutes.Image(image.Id, admin: true)" width="100" alt="@image.Alt">
+                <img src="@Model.AdminImagePath(image.Id)" width="100" alt="@image.Alt">
                 <label class="d-block">Alternative text
                     <input class="form-control" name="Images[@image.Id].Alt" value="@text.Alt" maxlength="250">
                 </label>

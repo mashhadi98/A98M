@@ -24,7 +24,8 @@
             <nav class="blog-shell blog-header-inner" aria-label="@(language == "fa" ? "پیمایش" : "Site navigation")">
                 <a class="blog-brand" href="/@language">A98M</a>
                 <a href="@BlogRoutes.Page(language)">@(language == "fa" ? "بلاگ" : "Blog")</a>
-                <a class="blog-language" href="@(head.Seo.AlternatePath ?? "/" + BlogRoutes.OtherCulture(language))"
+                <a href="/@language/projects">@(language == "fa" ? "پروژه‌ها" : "Projects")</a>
+                <a class="blog-language" href="@(head.TranslationPath ?? head.Seo.AlternatePath ?? "/" + BlogRoutes.OtherCulture(language))"
                    lang="@BlogRoutes.OtherCulture(language)">@(language == "fa" ? "English" : "فارسی")</a>
             </nav>
         </header>

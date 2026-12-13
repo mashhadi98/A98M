@@ -1,0 +1,15 @@
+@using A98M.Application.Portfolio
+@using A98M.Web.Portfolio
+@model ProjectImageModel
+@{
+    var size = Model.Image.Sizes.LastOrDefault();
+    var sources = string.Join(", ", Model.Image.Sizes.Select(item =>
+        $"{PortfolioRoutes.Image(Model.Image.Id, item.Width)} {item.Width}w"));
+}
+@if (size is not null)
+{
+    <img class="blog-cover" width="@size.Width" height="@size.Height" src="@PortfolioRoutes.Image(Model.Image.Id, size.Width)"
+         srcset="@sources" sizes="@(Model.Eager ? "(max-width: 760px) 100vw, 760px" : "(max-width: 560px) 100vw, (max-width: 890px) 50vw, 33vw")"
+         alt="@Model.Image.Alt" loading="@(Model.Eager ? "eager" : "lazy")"
+         fetchpriority="@(Model.Eager ? "high" : "auto")" decoding="async">
+}

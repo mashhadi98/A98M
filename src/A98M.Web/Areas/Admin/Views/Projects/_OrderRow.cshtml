@@ -1,0 +1,13 @@
+@model (Guid Id, string Title, bool Featured)
+<li class="list-group-item d-flex gap-2 justify-content-between align-items-center" draggable="true">
+    <input type="hidden" name="ids" value="@Model.Id">
+    <span dir="auto" data-order-title>@Model.Title</span>
+    <div class="d-flex gap-1">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-move="up">Up</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-move="down">Down</button>
+        @if (Model.Featured)
+        {
+            <button type="button" class="btn btn-sm btn-outline-danger" data-remove-feature>Remove</button>
+        }
+    </div>
+</li>

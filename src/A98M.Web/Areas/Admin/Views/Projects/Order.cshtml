@@ -1,0 +1,65 @@
+@using A98M.Application.Portfolio
+@model ProjectOrder
+@{
+    ViewData["Title"] = "Project order and featured projects";
+    var byId = Model.All.ToDictionary(x => x.Id);
+}
+@section Scripts {
+    <script type="module" src="~/js/project-order.js" asp-append-version="true"></script>
+}
+<h1>@ViewData["Title"]</h1>
+<nav class="nav nav-pills mb-3" aria-label="Project language">
+    <a class="nav-link @(Model.Culture == "fa" ? "active" : "")" asp-action="Order" asp-route-culture="fa">فارسی</a>
+    <a class="nav-link @(Model.Culture == "en" ? "active" : "")" asp-action="Order" asp-route-culture="en">English</a>
+</nav>
+@if (Model.All.Count == 0)
+{
+    <p>There are no projects in this language.</p>
+}
+else
+{
+    <div class="row">
+        <div class="col-xl-6">
+            <form asp-action="SaveOrder" asp-route-culture="@Model.Culture" asp-route-kind="list"
+                  method="post" class="card card-body" data-project-order>
+                <h2 class="h5">Public listing</h2>
+                <input type="hidden" name="version" value="@Model.ListVersion">
+                <ol class="list-group mb-3" data-order-list>
+                    @foreach (var item in Model.All)
+                    {
+                        <partial name="_OrderRow" model="(item.Id, item.Title, false)" />
+                    }
+                </ol>
+                <p class="visually-hidden" data-order-status aria-live="polite"></p>
+                <div><button class="btn btn-primary">Save listing order</button></div>
+            </form>
+        </div>
+        <div class="col-xl-6">
+            <form asp-action="SaveOrder" asp-route-culture="@Model.Culture" asp-route-kind="featured"
+                  method="post" class="card card-body" data-project-order>
+                <h2 class="h5">Featured on the homepage</h2>
+                <input type="hidden" name="version" value="@Model.FeaturedVersion">
+                <label for="featured-choice" class="form-label">Select up to three projects</label>
+                <div class="input-group mb-3">
+                    <select id="featured-choice" class="form-select" data-feature-picker>
+                        <option value="">Choose a project</option>
+                        @foreach (var item in Model.All)
+                        {
+                            <option value="@item.Id">@item.Title</option>
+                        }
+                    </select>
+                    <button class="btn btn-outline-secondary" type="button" data-add-feature>Add</button>
+                </div>
+                <ol class="list-group mb-3" data-order-list>
+                    @foreach (var id in Model.Featured)
+                    {
+                        <partial name="_OrderRow" model="(id, byId[id].Title, true)" />
+                    }
+                </ol>
+                <template><partial name="_OrderRow" model="(Guid.Empty, string.Empty, true)" /></template>
+                <p class="visually-hidden" data-order-status aria-live="polite"></p>
+                <div><button class="btn btn-primary">Save featured projects</button></div>
+            </form>
+        </div>
+    </div>
+}

@@ -12,7 +12,7 @@
 | `ArticleTagLinks` | ArticleId, TagId | PK مرکب؛ Language article و tag باید یکسان باشند |
 | `ArticleSlugRedirects` | Id, Language, OldPath, ArticleId, CreatedAtUtc | Unique(OldPath)؛ مستقیم به Canonical آخر، بدون chain |
 | `DeletedUrlTombstones` | Id, Path, DeletedAtUtc, EntityType | Unique(Path)؛ 410 برای حذف قطعی |
-| `Projects` | Id, Language, Title, Slug, Summary, CategoryLabel?, MarkdownBody, Role, CoverImageId?, DemoUrl?, GithubUrl?, SortOrder, CreatedAtUtc, UpdatedAtUtc | همیشه Published در ذخیره؛ Unique(Language,Slug)؛ ترتیب دستی مستقل از Hero Featured |
+| `Projects` | Id, Language, Title, Slug, Summary, CategoryLabel?, MarkdownBody, Role, CoverImageId, DemoUrl?, GithubUrl?, SortOrder, CreatedAtUtc, UpdatedAtUtc | انتشار فوری با کاور و Alt معتبر. Slug در هر زبان یکتا است و ترتیب فهرست مستقل از ترتیب پروژه‌های شاخص است. |
 | `ProjectTechnologies` | ProjectId, TechnologyId | چندبه‌چند؛ حداکثر سه روی کارت، بیشتر در جزئیات |
 | `Technologies` | Id, Name, NormalizedName | نام بدون وابستگی زبان در صورت نیاز، مرتب‌سازی |
 | `FeaturedProjects` | Id, Language, ProjectId, Position | دقیقاً حداکثر سه انتخاب؛ یکتا (Language,Position)؛ Project.Language یکسان |

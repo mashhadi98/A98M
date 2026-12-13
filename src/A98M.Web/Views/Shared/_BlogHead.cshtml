@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="@seo.SocialDescription">
 @if (seo.Image is { } image && image.Sizes.LastOrDefault() is { } size)
 {
-    var imageUrl = Model.Absolute(BlogRoutes.Image(image.Id, size.Width));
+    var imageUrl = Model.Absolute(Model.ImagePath?.Invoke(image.Id, size.Width) ?? BlogRoutes.Image(image.Id, size.Width));
     <meta property="og:image" content="@imageUrl">
     <meta property="og:image:alt" content="@image.Alt">
     <meta property="og:image:width" content="@size.Width">

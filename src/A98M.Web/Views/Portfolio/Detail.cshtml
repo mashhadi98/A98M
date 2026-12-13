@@ -1,0 +1,57 @@
+@using A98M.Application.Portfolio
+@using A98M.Web.Portfolio
+@model ProjectDetailModel
+@{
+    var project = Model.Project;
+    var persian = Model.Culture == "fa";
+    var listing = PortfolioRoutes.Page(Model.Culture);
+}
+<article class="project-detail">
+    <nav class="blog-breadcrumb" aria-label="@(persian ? "مسیر صفحه" : "Breadcrumb")">
+        <a href="@listing">@(persian ? "پروژه‌ها" : "Projects")</a>
+        <span aria-current="page">@project.Card.Title</span>
+    </nav>
+    <h1>@project.Card.Title</h1>
+    <p class="project-summary">@project.Card.Summary</p>
+    @if (project.Card.Cover is { } cover)
+    {
+        <figure class="blog-hero">
+            <partial name="_ProjectImage" model="new ProjectImageModel(cover, Eager: true)" />
+            @if (cover.Caption is { } caption)
+            {
+                <figcaption>@caption</figcaption>
+            }
+        </figure>
+    }
+    <dl class="project-meta">
+        <dt>@(persian ? "نقش" : "Role")</dt><dd>@project.Role</dd>
+        @if (project.Card.CategoryLabel is { } category)
+        {
+            <dt>@(persian ? "دسته" : "Category")</dt><dd>@category</dd>
+        }
+    </dl>
+    @if (project.Card.Technologies.Count > 0)
+    {
+        <ul class="blog-tags project-technologies" aria-label="@(persian ? "فناوری‌ها" : "Technologies")">
+            @foreach (var technology in project.Card.Technologies)
+            {
+                <li dir="auto">@technology</li>
+            }
+        </ul>
+    }
+    @if (project.DemoUrl is not null || project.GithubUrl is not null)
+    {
+        <div class="project-links">
+            @if (project.DemoUrl is { } demo)
+            {
+                <a href="@demo" target="_blank" rel="noopener noreferrer">@(persian ? "مشاهدهٔ دمو" : "View demo")</a>
+            }
+            @if (project.GithubUrl is { } github)
+            {
+                <a href="@github" target="_blank" rel="noopener noreferrer">GitHub</a>
+            }
+        </div>
+    }
+    <div class="blog-prose">@Html.Raw(Model.Body.Html)</div>
+    <p class="project-back"><a href="@listing">@(persian ? "بازگشت به پروژه‌ها" : "Back to projects")</a></p>
+</article>

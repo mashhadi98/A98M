@@ -70,3 +70,13 @@ figcaption { margin-top: .5rem; text-align: center; color: #4a5260; }
     .blog-toc-desktop { display: none; }
 }
 @media (max-width: 560px) { .blog-grid { grid-template-columns: 1fr; } }
+
+.project-detail { max-inline-size: 760px; margin-inline: auto; }
+.project-summary { font-size: 1.15rem; color: #4a5260; }
+.project-meta { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; }
+.project-meta dt { font-weight: 650; }
+.project-meta dd { margin: 0; overflow-wrap: anywhere; }
+.project-technologies { list-style: none; padding: 0; margin-block-end: 0; }
+.project-technologies li { background: #edf3fa; border-radius: 1rem; padding: .1rem .65rem; }
+.project-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1rem; }
+.project-back { margin-block-start: 2rem; }

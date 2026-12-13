@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Xml.Linq;
 using A98M.Application.Blog;
 using A98M.Application.Caching;
+using A98M.Application.Portfolio;
 using A98M.Application.Technical;
 using A98M.Domain.Blog;
 using A98M.Infrastructure.Blog;
@@ -83,8 +84,11 @@ public sealed class BlogController(IContentCache cache, IBlogPublicData publicDa
     public async Task<IActionResult> Sitemap(CancellationToken ct)
     {
         var map = await cache.GetOrCreateAsync<BlogSitemapQuery, BlogSitemap>(new(), ct);
+        var projects = await cache.GetOrCreateAsync<ProjectSitemapQuery, ProjectSitemap>(new(), ct);
+        var items = map.Items.Concat(projects.Items.Select(x => new SitemapItem(x.Path, x.LastModified)))
+            .OrderBy(x => x.Path, StringComparer.Ordinal);
         XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
-        var root = new XElement(ns + "urlset", map.Items.Select(item => new XElement(ns + "url",
+        var root = new XElement(ns + "urlset", items.Select(item => new XElement(ns + "url",
             new XElement(ns + "loc", Origin + item.Path),
             item.LastModified is { } date ? new XElement(ns + "lastmod", BlogDates.Iso(date)) : null)));
         return Content(root.ToString(SaveOptions.DisableFormatting), "application/xml; charset=utf-8");

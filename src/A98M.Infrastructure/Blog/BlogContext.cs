@@ -1,5 +1,6 @@
 using System.Text.Json;
 using A98M.Domain.Blog;
+using A98M.Infrastructure.Technical;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -103,27 +104,6 @@ public sealed class BlogContext(DbContextOptions<BlogContext> options) : DbConte
         property.HasConversion(value => JsonSerializer.Serialize(value, (JsonSerializerOptions?)null),
             value => JsonSerializer.Deserialize<BlogSeo>(value, (JsonSerializerOptions?)null)!);
 
-    internal async Task<IDbContextTransaction> AcquireWriteAsync(CancellationToken ct)
-    {
-        var transaction = await Database.BeginTransactionAsync(ct);
-        try
-        {
-            await using var command = Database.GetDbConnection().CreateCommand();
-            command.Transaction = transaction.GetDbTransaction();
-            command.CommandText = """
-                DECLARE @result int;
-                EXEC @result = sys.sp_getapplock @Resource = N'A98M.Blog.Write',
-                    @LockMode = N'Exclusive', @LockOwner = N'Transaction', @LockTimeout = 10000;
-                SELECT @result;
-                """;
-            if (await command.ExecuteScalarAsync(ct) is not int code || code < 0)
-                throw new InvalidOperationException("The blog write lock could not be acquired.");
-            return transaction;
-        }
-        catch
-        {
-            await transaction.DisposeAsync();
-            throw;
-        }
-    }
+    internal Task<IDbContextTransaction> AcquireWriteAsync(CancellationToken ct) =>
+        SqlWriteLock.AcquireAsync(this, "A98M.Blog.Write", ct);
 }

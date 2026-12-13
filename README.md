@@ -1,6 +1,6 @@
 # A98M
 
-وب‌سایت دو‌زبانه با .NET 10، معماری Modular Monolith و یک میزبان وب. چهار لایه در Solution قرار دارند. ASP.NET Core MVC میزبان صفحات Razor، پنل مدیریت و endpointهای JSON است. ماژول‌های Identity و Blog تاریخچهٔ Migration جدا دارند.
+وب‌سایت دو‌زبانه با .NET 10، معماری Modular Monolith و یک میزبان وب. چهار لایه در Solution قرار دارند. ASP.NET Core MVC میزبان صفحات Razor، پنل مدیریت و endpointهای JSON است. Identity، Blog و Portfolio تاریخچهٔ Migration جدا دارند.
 
 ## اجرا در ویندوز
 
@@ -13,17 +13,19 @@ dotnet tool restore
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 dotnet tool run dotnet-ef database update --project src/A98M.Infrastructure --startup-project src/A98M.Web --context IdentityContext
 dotnet tool run dotnet-ef database update --project src/A98M.Infrastructure --startup-project src/A98M.Web --context BlogContext
+dotnet tool run dotnet-ef database update --project src/A98M.Infrastructure --startup-project src/A98M.Web --context PortfolioContext
 dotnet run --project src/A98M.Web
 ```
 
 - `https://localhost:7188/` به `/fa` هدایت می‌شود.
 - `/fa` و `/en` صفحهٔ پایهٔ زبان و `/Admin` ورودی بخش مدیر هستند.
 - `/fa/blog` و `/en/blog` آرشیو عمومی هستند. مقاله، دسته، برچسب و SEO آرشیو در منوی پنل مدیریت قرار دارند.
+- `/fa/projects` و `/en/projects` فهرست عمومی پروژه‌ها هستند. از `/Admin/Projects` می‌توان پروژه‌ها، ترتیب نمایش، انتخاب پروژه‌های شاخص و SEO فهرست را مدیریت کرد.
 - `/health/live` وضعیت اجرای برنامه را برمی‌گرداند. `/Admin/Health/Ready` با نشست مدیر اتصال SQL و Migration را بررسی می‌کند.
 
 ### Seed ماژول‌ها و ایجاد اولین مدیر
 
-پس از Migrationهای Identity و Blog، Seed ماژول‌های ثبت‌شده را با دستور زیر اجرا کنید. ماژول Accounts نقش پایهٔ `Admin` را ایجاد می‌کند و Seed بلاگ در Development دستهٔ `عمومی` و `General` را ثبت می‌کند. اجرای دوباره رکورد تکراری نمی‌سازد. ماژول‌های داده‌دار Seed خود را در DI با قرارداد `IModuleSeeder` ثبت می‌کنند.
+پس از Migrationهای Identity، Blog و Portfolio، Seed ماژول‌های ثبت‌شده را با دستور زیر اجرا کنید. Seed نقش `Admin`، دسته‌های `عمومی` و `General` بلاگ در Development و تنظیمات پایهٔ فهرست پروژه‌های هر زبان را ثبت می‌کند. اجرای دوباره رکورد تکراری نمی‌سازد. ماژول‌های داده‌دار Seed خود را در DI با قرارداد `IModuleSeeder` ثبت می‌کنند.
 
 ```powershell
 dotnet run --project src/A98M.Web -- --seed
@@ -53,7 +55,7 @@ Remove-Variable adminName, adminSecret, adminPlain
 ## انتشار و SEO بلاگ
 
 - فیلد زمان انتشار به وقت تهران است. مقدار خالی در ایجاد مقاله یعنی انتشار فوری. زمان آینده، مقاله را تا موعد در وضعیت پیش‌نویس زمان‌دار نگه می‌دارد. تاریخ اولین انتشار از آن لحظه قفل می‌شود. تصویر شاخص و Alt برای ذخیرهٔ مقاله الزامی‌اند.
-- تنظیم `Blog:Origin` در Production باید دامنهٔ اصلی HTTPS سایت باشد. canonical، hreflang، Open Graph، sitemap و آدرس تصویر در دادهٔ ساختاریافته از این دامنه استفاده می‌کنند. برای نسخهٔ هم‌ارز فارسی و انگلیسی، پیوند را از فرم مقاله یا دسته و برچسب مشخص کنید.
+- تنظیم `Blog:Origin` در Production باید دامنهٔ اصلی HTTPS سایت باشد. canonical، hreflang، Open Graph، sitemap مشترک و آدرس تصویر در دادهٔ ساختاریافتهٔ بلاگ و پروژه‌ها از این دامنه استفاده می‌کنند. نسخهٔ هم‌ارز را از فرم محتوای مربوط پیوند دهید.
 - دارایی‌های AdminLTE و Milkdown از فایل قفل npm به‌صورت محلی بیلد می‌شوند. IIS فایل‌های استاتیک ساخته‌شده را سرو می‌کند. فایل‌های رسانهٔ مقاله در پوشهٔ پایدار `Storage__RootPath` ذخیره می‌شوند.
 
 ## تست و انتشار
@@ -73,6 +75,7 @@ dotnet publish src/A98M.Web -c Release -p:PublishProfile=PleskFolder
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 dotnet tool run dotnet-ef migrations script --idempotent --project src/A98M.Infrastructure --startup-project src/A98M.Web --context IdentityContext --output artifacts/identity.sql
 dotnet tool run dotnet-ef migrations script --idempotent --project src/A98M.Infrastructure --startup-project src/A98M.Web --context BlogContext --output artifacts/blog.sql
+dotnet tool run dotnet-ef migrations script --idempotent --project src/A98M.Infrastructure --startup-project src/A98M.Web --context PortfolioContext --output artifacts/portfolio.sql
 ```
 
 ۳. فایل‌های انتشار را با Plesk در مسیر برنامه قرار دهید. از طریق تنظیمات امن محیط یا با کمک ارائه‌دهندهٔ هاست، `ConnectionStrings__A98M` را برای SQL و `Storage__RootPath` را برای یک مسیر مطلق خارج از پوشهٔ انتشار تنظیم کنید. به حساب App Pool برای این مسیر مجوز نوشتن بدهید. این پوشه شامل فایل‌ها، لاگ و کلیدهای Cookie است. کلیدها با DPAPI همان ماشین محافظت می‌شوند. اتصال Production باید گواهی SQL معتبر را بررسی کند. یک فرایند worker برای برنامه تنظیم کنید.

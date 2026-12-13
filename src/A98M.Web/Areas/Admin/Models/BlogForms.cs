@@ -17,6 +17,7 @@ public class BlogSeoForm
     public bool NoIndex { get; set; }
     public Dictionary<Guid, BlogImageTextForm> Images { get; set; } = [];
     public IReadOnlyList<BlogImage> AvailableImages { get; set; } = [];
+    public virtual string AdminImagePath(Guid imageId) => BlogRoutes.Image(imageId, admin: true);
 
     public BlogSeo ToSeo() => new(SeoTitle, SeoDescription, SocialTitle, SocialDescription, SocialImageId);
 

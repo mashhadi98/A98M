@@ -1,22 +1,14 @@
-using System.Text;
-using System.Text.RegularExpressions;
 using A98M.Application.Caching;
+using A98M.Application.Technical;
 using A98M.Domain.Blog;
 
 namespace A98M.Application.Blog;
 
-public static partial class BlogRoutes
+public static class BlogRoutes
 {
-    public static bool IsCulture(string culture) => culture is "fa" or "en";
-    public static string OtherCulture(string culture) => culture == "fa" ? "en" : "fa";
-    public static string NormalizeSlug(string input)
-    {
-        var normalized = input.Normalize(NormalizationForm.FormKC).ToLowerInvariant().Replace('ي', 'ی').Replace('ك', 'ک');
-        return SlugSeparator().Replace(normalized, "-").Trim('-');
-    }
-
-    [GeneratedRegex(@"[^\p{L}\p{M}\p{Nd}]+", RegexOptions.CultureInvariant)]
-    private static partial Regex SlugSeparator();
+    public static bool IsCulture(string culture) => ContentRoutes.IsCulture(culture);
+    public static string OtherCulture(string culture) => ContentRoutes.OtherCulture(culture);
+    public static string NormalizeSlug(string input) => ContentRoutes.NormalizeSlug(input);
 
     public static string Page(string culture, BlogKind kind = BlogKind.Landing, string? slug = null) =>
         kind switch

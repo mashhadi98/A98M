@@ -29,6 +29,8 @@ public sealed partial class WebFoundationTests
                     sql.UseCompatibilityLevel(160).MigrationsHistoryTable("__BlogMigrationsHistory", "dbo")).Options);
             await blog.Database.MigrateAsync();
             await blog.Database.MigrateAsync();
+            await using var portfolio = OpenPortfolio(connection);
+            await portfolio.Database.MigrateAsync();
 
             var clock = new BlogClock(new DateTimeOffset(2026, 12, 12, 12, 0, 0, TimeSpan.Zero));
             await using var factory = new TestSite(new Dictionary<string, string?>

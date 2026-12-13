@@ -2,7 +2,7 @@ import { Crepe } from '@milkdown/crepe';
 import '@milkdown/crepe/theme/common/style.css';
 import '@milkdown/crepe/theme/frame.css';
 
-for (const form of document.querySelectorAll('[data-blog-edit]')) {
+for (const form of document.querySelectorAll('[data-blog-edit], [data-project-edit]')) {
     connectForm(form);
 }
 
@@ -18,6 +18,9 @@ function connectForm(form) {
     const token = form.querySelector('[name="__RequestVerificationToken"]');
     const editToken = form.querySelector('[name="EditToken"]');
     const culture = form.querySelector('[name="Culture"]');
+    const project = form.hasAttribute('data-project-edit');
+    const uploadPath = project ? '/Admin/Projects/Media/Upload' : '/Admin/Blog/Media/Upload';
+    const previewPath = project ? '/Admin/Projects/Preview' : '/Admin/Blog/Articles/Preview';
     let editor = null;
     let pending = 0;
     let previewActive = false;
@@ -36,7 +39,7 @@ function connectForm(form) {
         pending++;
         feedback.textContent = 'Uploading image…';
         try {
-            const response = await fetch('/Admin/Blog/Media/Upload', { method: 'POST', body: payload });
+            const response = await fetch(uploadPath, { method: 'POST', body: payload });
             if (response.redirected) {
                 window.location.assign(response.url);
                 throw new Error('Sign in before uploading.');
@@ -89,7 +92,7 @@ function connectForm(form) {
         const instance = new Crepe({
             root: visual,
             defaultValue: initial,
-            features: { [Crepe.Feature.Latex]: false },
+            features: { [Crepe.Feature.Latex]: false, [Crepe.Feature.ImageBlock]: !project },
             featureConfigs: { [Crepe.Feature.ImageBlock]: { onUpload: upload } }
         });
         instance.on(listener => listener.markdownUpdated((_, value) => {
@@ -135,6 +138,17 @@ function connectForm(form) {
     }
 
     if (source && visual) {
+        if (project) {
+            const stopInlineFiles = event => {
+                const files = event.clipboardData?.files ?? event.dataTransfer?.files;
+                if (!files?.length) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                feedback.textContent = 'Use the cover and social-image fields for project images.';
+            };
+            visual.addEventListener('paste', stopInlineFiles, true);
+            visual.addEventListener('drop', stopInlineFiles, true);
+        }
         openEditor();
         toggle.addEventListener('click', async () => {
             if (pending) return;
@@ -172,7 +186,7 @@ function connectForm(form) {
         previewRequest?.abort();
         previewRequest = new AbortController();
         try {
-            const response = await fetch('/Admin/Blog/Articles/Preview', {
+            const response = await fetch(previewPath, {
                 method: 'POST', body: new FormData(form), signal: previewRequest.signal
             });
             if (response.redirected) {
@@ -220,4 +234,22 @@ function connectForm(form) {
     form.addEventListener('input', updateSeo);
     form.addEventListener('input', queuePreview);
     updateSeo();
+
+    const techInput = form.querySelector('[data-technology-input]');
+    const techList = form.querySelector('[name="Technologies"]');
+    function addTechnology() {
+        const name = techInput.value.trim();
+        if (!name) return;
+        techList.value = [techList.value.trimEnd(), name].filter(Boolean).join('\n');
+        techInput.value = '';
+        techInput.focus();
+    }
+
+    form.querySelector('[data-add-technology]')?.addEventListener('click', addTechnology);
+    techInput?.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            addTechnology();
+        }
+    });
 }
