@@ -42,7 +42,7 @@
 
 ### Resume
 - رزومه آنلاین HTML/CSS بر اساس طراحی واقعی PDF پیوست (پس‌زمینه Dark Teal، نوار جانبی بنفش، نشان‌های بخش، پرتره در قاب لوزی)، مستقل از تم کل سایت، متن انتخاب‌پذیر، Responsive و RTL/LTR.
-- دکمه‌های Print و Download فایل‌های PDF جدا؛ مسیرهای فارسی ثابت: `/Resume/persian-print.pdf` و `/Resume/persian.pdf`. مسیرهای انگلیسی **هنوز تعیین نشده‌اند**؛ حدس نزنید. فایل‌های PDF از Plesk جایگزین می‌شوند، نه Admin.
+- دکمه‌های Print و Download فایل‌های PDF جدا دارند. مسیرهای فارسی `/Resume/persian-print.pdf` و `/Resume/persian.pdf` و مسیرهای انگلیسی `/Resume/english-print.pdf` و `/Resume/english.pdf` هستند. فایل‌های PDF از Plesk جایگزین می‌شوند.
 - حفظ تجربه‌های تاریخی/تحصیلی PDF و Anchorهای پایدار. اختلاف نسخه‌های PDF در تاریخ‌ها باید قبل از انتشار بررسی شود.
 
 ## جزئیات UX سراسری

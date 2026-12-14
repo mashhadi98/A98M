@@ -62,6 +62,9 @@ app.Use(async (context, next) =>
 });
 
 app.MapStaticAssets();
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/Resume") &&
+    context.Request.Path.Value!.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase),
+    files => files.UseStaticFiles());
 app.UseRouting();
 app.UseRequestLocalization();
 app.UseAuthentication();

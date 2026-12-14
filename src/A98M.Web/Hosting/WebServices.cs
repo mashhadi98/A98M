@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using A98M.Infrastructure.Accounts;
+using A98M.Web.Portfolio;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.DataProtection.Repositories;
@@ -30,6 +31,7 @@ internal static class WebServices
             options.RequestCultureProviders = [new SiteCultureProvider()];
         });
         services.Configure<RouteOptions>(options => options.ConstraintMap.Add("siteCulture", typeof(SiteCultureRoute)));
+        services.Configure<ResumeOptions>(builder.Configuration.GetSection("Resume"));
 
         var protection = services.AddDataProtection().SetApplicationName("A98M.Web");
         if (OperatingSystem.IsWindows())

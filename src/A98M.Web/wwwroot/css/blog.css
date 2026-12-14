@@ -107,6 +107,6 @@ figcaption { margin-top: .5rem; text-align: center; color: #4a5260; }
 .project-meta dt { font-weight: 650; }
 .project-meta dd { margin: 0; overflow-wrap: anywhere; }
 .project-technologies { list-style: none; padding: 0; margin-block-end: 0; }
-.project-technologies li { background: #edf3fa; border-radius: 1rem; padding: .1rem .65rem; }
+.project-technologies li { background: #edf3fa; border-radius: 1rem; padding: .1rem .65rem; overflow-wrap: anywhere; min-inline-size: 0; }
 .project-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1rem; }
 .project-back { margin-block-start: 2rem; }

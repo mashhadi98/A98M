@@ -80,6 +80,6 @@ Date  ·  Reading Time  ·  Category
 - [x] T-FE-03: Terminal stage animation, image card stationary, no-JS + reduced-motion fallback.
 - [x] T-FE-04: Blog archive responsive search/filter/pagination و کارت‌ها.
 - [x] T-FE-05: Blog detail: TOC sticky/mobile accordion, code blocks, figures, tables, sharing, progress.
-- [ ] T-FE-06: Projects listing/detail و resume faithfully reconstructed.
+- [x] T-FE-06: فهرست و جزئیات پروژه‌ها و بازآفرینی رزومهٔ دو زبان از PDFهای مرجع.
 - [ ] T-FE-07: Contact page + inline homepage form؛ validations, CAPTCHA UI, success.
 - [ ] T-FE-08: Error pages 404/410/500 & keyboard/screen-reader audit.

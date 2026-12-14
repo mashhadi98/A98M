@@ -1,0 +1,13 @@
+@model IReadOnlyList<A98M.Web.Portfolio.ResumeSkillGroup>
+@foreach (var group in Model)
+{
+    <div class="resume-skill-group">
+        <h3 dir="auto">@group.Heading</h3>
+        <ul>
+            @foreach (var item in group.Items)
+            {
+                <li dir="auto">@item</li>
+            }
+        </ul>
+    </div>
+}

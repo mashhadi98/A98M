@@ -1,7 +1,5 @@
-.career-journey, .resume-content {
-    max-inline-size: 760px;
-}
 .career-journey {
+    max-inline-size: 760px;
     margin-block: 2rem;
     line-height: 1.65;
 }

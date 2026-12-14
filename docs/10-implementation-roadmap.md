@@ -4,7 +4,7 @@
 
 | فاز | هدف | تسک‌های محوری | وابستگی | خروجی و Gate |
 |---|---|---|---|---|
-| 0 — آماده‌سازی | Verify assets/hosting | PDFs، لوگوی اصلی AM، امکانات Plesk/.NET 10/SQL، route map، نمونه محتوا | بدون وابستگی | محیط و دارایی‌ها قابل استفاده، URLهای PDF EN TBD ثبت |
+| 0 — آماده‌سازی | Verify assets/hosting | PDFs، لوگوی اصلی AM، امکانات Plesk/.NET 10/SQL، route map، نمونه محتوا | بدون وابستگی | محیط و دارایی‌ها قابل استفاده، مسیرهای چاپ و دانلود رزومه ثبت شوند |
 | 1 — Foundation | Modular Monolith، SQL، Identity، MVC و کش | اسکلت T-BE-01..05، Migration اولیهٔ Identity، سرویس‌های فنی، T-OPS-01..02 | بررسی محیط محلی | Migration جداول Identity، ورود مدیر، مسیرهای دو زبان و endpointهای سلامت کار می‌کنند |
 | 2 — Content Core | مدل محتوا، CRUD/Markdown/Media | T-BE-07..16، T-BE-20..22، T-DB-01/03/04، T-AD-01..08 | فاز 1 | جداول و CRUD محتوا، آپلود واقعی و اتصال Queryهای عمومی به کش |
 | 3 — Public UI | UI/Pages/Theme | T-FE-01..08، T-BE-06,09,10,12,13,16 | فاز 2 + PDF | هر دو locale و هشت Home section، Blog/Projects/Resume/Contact قابل مشاهده |
@@ -34,7 +34,7 @@
 ### Sprint C — Public Pages [P0]
 - [x] C01: صفحهٔ اصلی فارسی و انگلیسی با هشت بخش، Hero ترمینالی، حالت‌های خالی و بنر تماس. فرم فعال تماس در C04 تحویل می‌شود.
 - [x] C02: آرشیو و جزئیات بلاگ هر دو زبان، جست‌وجو، فیلتر و صفحه‌بندی، فهرست مطالب، بلوک کد، اشتراک‌گذاری و نوار پیشرفت مطالعه.
-- [ ] C03: Projects list/detail + Resume HTML from source PDFs.
+- [x] C03: فهرست و جزئیات پروژه‌ها و رزومهٔ HTML هر دو زبان بر اساس PDFهای مرجع، با پیوندهای چاپ و دانلود.
 - [ ] C04: Contact primary/fallback CAPTCHA and success state + Error pages.
 
 ### Sprint D — n8n integration [P1]
@@ -54,6 +54,6 @@ The n8n receiver can be built in parallel with UI after CMS entities are stable.
 ## نیازهای محتوایی قبل از انتشار
 - کاربر باید لوگوی AM اصلی و عکس مناسب سایت را به مجری توسعه ارائه دهد، یا فایل‌های موجود را از منابع واقعی پروژه تحویل دهد؛ تولید لوگوی جایگزین ممنوع.
 - لینک‌های واقعی شبکه‌های اجتماعی و Email با Settings وارد می‌شوند؛ هیچ URL نباید حدس زده شود.
-- مسیر و فایل PDF English Print/Download هنوز مشخص نیست؛ دکمه‌ها قبل از تامین asset باید disabled/hidden یا با URL واقعی تکمیل شوند.
-- محتوای رزومه فارسی و انگلیسی در بعضی تاریخ‌ها اختلاف دارد؛ پس از تأیید توسط صاحب رزومه در seed استفاده شود.
+- مسیرهای PDF انگلیسی تأیید شده‌اند: `/Resume/english.pdf` برای دانلود و `/Resume/english-print.pdf` برای چاپ.
+- مالک تأیید کرد همکاری با ویرا امید همچنان ادامه دارد. رزومهٔ HTML و دادهٔ اولیه همین وضعیت را نشان می‌دهند. نسخهٔ چاپی انگلیسی هنوز تاریخ پایان قدیمی دارد.
 - URL Draft پیش از انتشار HTTP عمومی موفق نمی‌دهد؛ Workflow LinkedIn باید بیرون سایت این وابستگی را رعایت کند.

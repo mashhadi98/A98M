@@ -10,12 +10,14 @@ using Microsoft.Extensions.Options;
 
 namespace A98M.Web.Controllers;
 
-public sealed class ResumeController(IContentCache cache, BlogBodyRenderer renderer, IOptions<BlogOptions> site) : Controller
+public sealed class ResumeController(IContentCache cache, BlogBodyRenderer renderer, IOptions<BlogOptions> site,
+    IOptions<ResumeOptions> resumes) : Controller
 {
     [AcceptVerbs("GET", "HEAD", Route = "/{culture:siteCulture}/resume")]
     public async Task<IActionResult> Index([FromRoute] string culture, CancellationToken ct)
     {
         var data = await cache.GetOrCreateAsync<ResumeExperiencesQuery, ExperienceResult>(new(culture), ct);
+        var profile = culture == "fa" ? resumes.Value.Persian : resumes.Value.English;
         var title = culture == "fa" ? "رزومه" : "Resume";
         var description = culture == "fa" ? "سوابق شغلی" : "Work experience";
         var path = ExperienceRoutes.Resume(culture);
@@ -25,6 +27,6 @@ public sealed class ResumeController(IContentCache cache, BlogBodyRenderer rende
         var entries = data.Items.Select(item => new ResumeExperience(item,
             item.MarkdownDetails is { } markdown ? renderer.Render(markdown, images, headingPrefix: item.AnchorKey).Html : null))
             .ToArray();
-        return View(new ResumeViewModel(culture, entries));
+        return View(new ResumeViewModel(culture, profile, entries));
     }
 }

@@ -1,6 +1,7 @@
 using System.Net;
 using A98M.Application.Caching;
 using A98M.Application.Portfolio;
+using A98M.Infrastructure.Seeding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -46,6 +47,9 @@ public sealed partial class WebFoundationTests
             var emptyResume = await visitor.GetStringAsync("/en/resume");
             Assert.Contains("noindex,follow", emptyResume);
             Assert.Contains("No work experience", emptyResume);
+            Assert.Contains("href=\"/Resume/english-print.pdf\"", emptyResume);
+            Assert.Contains("href=\"/Resume/english.pdf\" download", emptyResume);
+            Assert.Contains("Eqbal Lahori Institute", emptyResume);
             Assert.Contains("هنوز سابقهٔ شغلی", WebUtility.HtmlDecode(await visitor.GetStringAsync("/fa")));
 
             var login = AntiforgeryToken(await manager.GetStringAsync("/Admin/Account/Login"));
@@ -111,6 +115,9 @@ public sealed partial class WebFoundationTests
             var resume = WebUtility.HtmlDecode(await visitor.GetStringAsync("/fa/resume"));
             Assert.Contains("noindex,follow", resume);
             Assert.Contains("lang=\"fa\" dir=\"rtl\"", resume);
+            Assert.Contains("href=\"/Resume/persian-print.pdf\"", resume);
+            Assert.Contains("href=\"/Resume/persian.pdf\" download", resume);
+            Assert.Contains("مؤسسهٔ اقبال لاهوری", resume);
             Assert.Contains($"id=\"{firstAnchor}\"", resume);
             Assert.Contains($"id=\"{ExperienceRoutes.Anchor(secondFa)}\"", resume);
             Assert.Contains($"id=\"{firstAnchor}-section-implementation\"", resume);
@@ -157,6 +164,27 @@ public sealed partial class WebFoundationTests
             Assert.DoesNotContain(firstAnchor, await visitor.GetStringAsync("/fa/resume"));
             Assert.Contains(ExperienceRoutes.Anchor(secondFa), await visitor.GetStringAsync("/fa"));
             Assert.Equal(1, await db.Technologies.CountAsync(x => x.NormalizedName == "SQL SERVER"));
+
+            var oldVeera = ExperienceFields(token, "en", "Existing Veera role", "2025", "1");
+            oldVeera["Company"] = "Veera Omid";
+            oldVeera["EndYear"] = "2026";
+            oldVeera["EndMonth"] = "2";
+            var veera = await CreateExperienceAsync(manager, oldVeera);
+            foreach (var seeder in scope.ServiceProvider.GetServices<IModuleSeeder>())
+                await seeder.SeedAsync();
+            var seeded = await db.WorkExperiences.AsNoTracking().ToListAsync();
+            Assert.Equal(15, seeded.Count);
+            var existing = Assert.Single(seeded, row => row.Company == "Veera Omid");
+            Assert.Equal(veera, existing.Id);
+            Assert.Equal("Existing Veera role", existing.Title);
+            Assert.Null(existing.EndMonth);
+            Assert.Contains($"id=\"{ExperienceRoutes.Anchor(veera)}\"", await visitor.GetStringAsync("/en/resume"));
+            Assert.Contains("January 2025 – Present", WebUtility.HtmlDecode(await visitor.GetStringAsync("/en/resume")));
+            Assert.Contains("دی ۱۴۰۳ – اکنون", WebUtility.HtmlDecode(await visitor.GetStringAsync("/fa/resume")));
+            foreach (var seeder in scope.ServiceProvider.GetServices<IModuleSeeder>())
+                await seeder.SeedAsync();
+            var reseededIds = await db.WorkExperiences.AsNoTracking().Select(row => row.Id).ToListAsync();
+            Assert.Equal(seeded.Select(row => row.Id).Order(), reseededIds.Order());
         }
         finally
         {

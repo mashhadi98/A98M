@@ -1,0 +1,17 @@
+@model A98M.Web.Portfolio.ResumeViewModel
+<section aria-labelledby="resume-education">
+    <h2 id="resume-education">@(Model.Culture == "fa" ? "سوابق تحصیلی" : "Education")</h2>
+    <ul class="resume-education-list">
+        @foreach (var education in Model.Profile.Education)
+        {
+            <li>
+                <h3>@education.Qualification</h3>
+                <p class="resume-meta">@education.Institution <span>@education.Period</span></p>
+                @if (education.Detail is { Length: > 0 } detail)
+                {
+                    <p>@detail</p>
+                }
+            </li>
+        }
+    </ul>
+</section>

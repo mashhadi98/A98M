@@ -36,6 +36,7 @@ public static class PortfolioServices
         services.AddScoped<IContentCacheLoader<HomepageQuery, HomepageResult>, HomepageReader>();
         services.AddScoped<IModuleSeeder, PortfolioSeeder>();
         services.AddScoped<IModuleSeeder, HomepageSeeder>();
+        services.AddScoped<IModuleSeeder, ResumeExperienceSeeder>();
         services.AddHostedService<PortfolioMediaMaintenance>();
         return services;
     }

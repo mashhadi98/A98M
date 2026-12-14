@@ -8,10 +8,18 @@
     var last = (int)Math.Ceiling(Model.Page.Total / 9d);
     string PageUrl(int number) => path + (number == 1 ? "" : $"?page={number}");
 }
+<nav class="blog-breadcrumb" aria-label="@(persian ? "مسیر صفحه" : "Breadcrumb")">
+    <a href="/@Model.Culture">@(persian ? "خانه" : "Home")</a>
+    <span aria-current="page">@(persian ? "پروژه‌ها" : "Projects")</span>
+</nav>
 <h1>@(persian ? "پروژه‌ها" : "Projects")</h1>
 @if (items.Count == 0)
 {
-    <p class="blog-empty">@(persian ? "هنوز پروژه‌ای منتشر نشده است." : "No projects have been published yet.")</p>
+    <div class="blog-empty">
+        <partial name="_SiteIcon" model='"briefcase"' />
+        <p>@(persian ? "هنوز پروژه‌ای منتشر نشده است." : "No projects have been published yet.")</p>
+        <a href="/@Model.Culture">@(persian ? "بازگشت به خانه" : "Back to home")</a>
+    </div>
 }
 else
 {

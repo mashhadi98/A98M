@@ -27,10 +27,10 @@
 - [x] **AC-020** FA dates Jalali/Persian digits؛ EN Gregorian/Latin digits؛ stored UTC؛ read time فقط detail.
 
 ## Projects/Resume/Contact
-- [ ] **AC-021** Projects grid در دسکتاپ ۳، تبلت ۲، موبایل ۱ ستون و ۹/صفحه؛ ترتیب دستی از Admin حفظ، بدون search/filter.
-- [ ] **AC-022** Project detail تک‌ستونه، cover/role/tech/Markdown/optional demo/github و فقط Back to Projects در انتها؛ no related/gallery.
-- [ ] **AC-023** Resume با PDF اصلی از نظر dark teal/purple rail/diamond portrait/hierarchy تطبیق دارد؛ HTML selectable و موبایل usable.
-- [ ] **AC-024** Resume FA download `/Resume/persian.pdf` و print `/Resume/persian-print.pdf` به فایل صحیح منتهی شوند؛ EN URLs پس از تعیین واقعی تایید شوند.
+- [x] **AC-021** Projects grid در دسکتاپ ۳، تبلت ۲، موبایل ۱ ستون و ۹/صفحه؛ ترتیب دستی از Admin حفظ، بدون search/filter.
+- [x] **AC-022** Project detail تک‌ستونه، cover/role/tech/Markdown/optional demo/github و فقط Back to Projects در انتها؛ no related/gallery.
+- [x] **AC-023** Resume با PDF اصلی از نظر dark teal/purple rail/diamond portrait/hierarchy تطبیق دارد؛ HTML selectable و موبایل usable.
+- [x] **AC-024** پیوندهای دانلود و چاپ فارسی به `/Resume/persian.pdf` و `/Resume/persian-print.pdf` و پیوندهای انگلیسی به `/Resume/english.pdf` و `/Resume/english-print.pdf` منتهی می‌شوند.
 - [ ] **AC-025** Contact required fields و optional phone، validation server، CAPTCHA در دسترس، rate limit، success replace form و خطا حفظ مقدار کار کند؛ هیچ ایمیلی ارسال نشود.
 - [ ] **AC-026** Homepage CTA فرم را زیر CTA باز می‌کند، نه modal یا navigation؛ success state مطابق Contact.
 - [ ] **AC-027** Empty State هنگام نبود Search results آیکون/پیام/پاک‌کردن فیلتر؛ Breadcrumb در صفحات داخلی.
