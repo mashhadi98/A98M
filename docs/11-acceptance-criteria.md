@@ -14,17 +14,17 @@
 - [x] **AC-009** Footer یک ردیف، copyright سال جاری، فقط لینک‌های non-empty و هیچ لینک اضافی نداشته باشد.
 
 ## Blog/Markdown
-- [ ] **AC-010** آرشیو Blog با ۱۲ مورد در صفحه + pagination numbered قابل لینک و حفظ filter/search/sort کار کند.
-- [ ] **AC-011** Search در title/summary/body؛ filter Category/Tag و sort newest/oldest/most-viewed؛ نتایج فقط Published.
+- [x] **AC-010** آرشیو Blog با ۱۲ مورد در صفحه + pagination numbered قابل لینک و حفظ filter/search/sort کار کند.
+- [x] **AC-011** Search در title/summary/body؛ filter Category/Tag و sort newest/oldest/most-viewed؛ نتایج فقط Published.
 - [x] **AC-012** Homepage فقط ۳ Published جدید همان زبان را در کارت‌ها نشان دهد، زمان مطالعه در کارت‌ها **نباشد**.
-- [ ] **AC-013** جزئیات مقاله date/read-time/category در یک ردیف، Tagها ردیف بعد، تصویر در مرکز با max-width و aspect محفوظ.
-- [ ] **AC-014** TOC از headings خودکار، Sticky دسکتاپ، Accordion پیش‌فرض بسته در موبایل قبل از متن؛ suggestions/categories آخر مقاله روی موبایل.
-- [ ] **AC-015** Markdown Code block syntax highlight، line numbers، دکمه Copy *همه کد بدون شماره خطوط* و code >20 line collapse/expand کار کند؛ select عادی.
-- [ ] **AC-016** جدول‌های عریض فقط در خود wrapper افقی اسکرول شوند؛ تصویر Markdown بدون lightbox/click، caption optional و alt مستقل.
-- [ ] **AC-017** لینک خارجی new tab + icon + noopener/noreferrer، لینک داخلی همان تب؛ share فقط انتهای مقاله LinkedIn/Telegram/Copy URL.
-- [ ] **AC-018** Reading progress bar قرمز ۳px زیر Header، تنها صفحه مقاله و نسبت به article body تا ۱۰۰٪ افزایش یابد.
-- [ ] **AC-019** بازکردن/refresh مقاله Published شمارنده را یک واحد افزایش دهد؛ بازدید یکتا ادعا نشود؛ cache آن را متوقف نکند.
-- [ ] **AC-020** FA dates Jalali/Persian digits؛ EN Gregorian/Latin digits؛ stored UTC؛ read time فقط detail.
+- [x] **AC-013** جزئیات مقاله date/read-time/category در یک ردیف، Tagها ردیف بعد، تصویر در مرکز با max-width و aspect محفوظ.
+- [x] **AC-014** TOC از headings خودکار، Sticky دسکتاپ، Accordion پیش‌فرض بسته در موبایل قبل از متن؛ suggestions/categories آخر مقاله روی موبایل.
+- [x] **AC-015** Markdown Code block syntax highlight، line numbers، دکمه Copy *همه کد بدون شماره خطوط* و code >20 line collapse/expand کار کند؛ select عادی.
+- [x] **AC-016** جدول‌های عریض فقط در خود wrapper افقی اسکرول شوند؛ تصویر Markdown بدون lightbox/click، caption optional و alt مستقل.
+- [x] **AC-017** لینک خارجی new tab + icon + noopener/noreferrer، لینک داخلی همان تب؛ share فقط انتهای مقاله LinkedIn/Telegram/Copy URL.
+- [x] **AC-018** Reading progress bar قرمز ۳px زیر Header، تنها صفحه مقاله و نسبت به article body تا ۱۰۰٪ افزایش یابد.
+- [x] **AC-019** بازکردن/refresh مقاله Published شمارنده را یک واحد افزایش دهد؛ بازدید یکتا ادعا نشود؛ cache آن را متوقف نکند.
+- [x] **AC-020** FA dates Jalali/Persian digits؛ EN Gregorian/Latin digits؛ stored UTC؛ read time فقط detail.
 
 ## Projects/Resume/Contact
 - [ ] **AC-021** Projects grid در دسکتاپ ۳، تبلت ۲، موبایل ۱ ستون و ۹/صفحه؛ ترتیب دستی از Admin حفظ، بدون search/filter.

@@ -33,7 +33,7 @@
 
 ### Sprint C — Public Pages [P0]
 - [x] C01: صفحهٔ اصلی فارسی و انگلیسی با هشت بخش، Hero ترمینالی، حالت‌های خالی و بنر تماس. فرم فعال تماس در C04 تحویل می‌شود.
-- [ ] C02: Blog archive/detail/Search/TOC/code/share/reading progress.
+- [x] C02: آرشیو و جزئیات بلاگ هر دو زبان، جست‌وجو، فیلتر و صفحه‌بندی، فهرست مطالب، بلوک کد، اشتراک‌گذاری و نوار پیشرفت مطالعه.
 - [ ] C03: Projects list/detail + Resume HTML from source PDFs.
 - [ ] C04: Contact primary/fallback CAPTCHA and success state + Error pages.
 

@@ -78,8 +78,8 @@ Date  ·  Reading Time  ·  Category
 - [x] T-FE-01: Tokens/Theme/RTL-LTR/typography/layout/Header/Footer/BackToTop.
 - [x] T-FE-02: طراحی هشت بخش صفحهٔ اصلی و حالت خالی هر بخش در دو زبان. فرم فعال تماس در C04 تحویل می‌شود.
 - [x] T-FE-03: Terminal stage animation, image card stationary, no-JS + reduced-motion fallback.
-- [ ] T-FE-04: Blog archive responsive search/filter/pagination و کارت‌ها.
-- [ ] T-FE-05: Blog detail: TOC sticky/mobile accordion, code blocks, figures, tables, sharing, progress.
+- [x] T-FE-04: Blog archive responsive search/filter/pagination و کارت‌ها.
+- [x] T-FE-05: Blog detail: TOC sticky/mobile accordion, code blocks, figures, tables, sharing, progress.
 - [ ] T-FE-06: Projects listing/detail و resume faithfully reconstructed.
 - [ ] T-FE-07: Contact page + inline homepage form؛ validations, CAPTCHA UI, success.
 - [ ] T-FE-08: Error pages 404/410/500 & keyboard/screen-reader audit.

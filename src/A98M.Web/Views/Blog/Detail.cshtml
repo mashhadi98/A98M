@@ -10,9 +10,14 @@
     var escaped = Uri.EscapeDataString(share);
 }
 @section Scripts {
-    <script defer src="~/js/blog.js" asp-append-version="true"></script>
+    <script type="module" src="~/public-assets/blog.js" asp-append-version="true"></script>
 }
-<div class="blog-progress" aria-hidden="true"><div data-reading-progress></div></div>
+@section Styles {
+    <link rel="stylesheet" href="~/public-assets/blog.css" asp-append-version="true">
+}
+@section HeaderEnd {
+    <div class="blog-progress" aria-hidden="true"><div data-reading-progress></div></div>
+}
 <nav class="blog-breadcrumb" aria-label="@(isFa ? "مسیر صفحه" : "Breadcrumb")">
     <a href="@BlogRoutes.Page(Model.Culture)">@(isFa ? "بلاگ" : "Blog")</a>
     <a href="@BlogRoutes.Page(Model.Culture, BlogKind.Category, article.CategorySlug)">@article.Category</a>
@@ -23,6 +28,7 @@
     <div class="blog-meta">
         <time datetime="@BlogDates.Iso(article.Date)">@BlogDates.Date(article.Date, Model.Culture)</time>
         <span>@Model.Body.ReadingMinutes @(isFa ? "دقیقه مطالعه" : "min read")</span>
+        <a href="@BlogRoutes.Page(Model.Culture, BlogKind.Category, article.CategorySlug)">@article.Category</a>
         <span>@Model.Views @(isFa ? "بازدید" : "views")</span>
     </div>
     @if (Model.Article.Modified > article.Date)
@@ -61,9 +67,10 @@
         <div class="blog-share">
             <a href="https://www.linkedin.com/sharing/share-offsite/?url=@escaped" rel="noopener noreferrer" target="_blank">LinkedIn</a>
             <a href="https://t.me/share/url?url=@escaped" rel="noopener noreferrer" target="_blank">Telegram</a>
-            <button type="button" data-copy-url="@share" data-copied="@(isFa ? "کپی شد" : "Copied")">
+            <button type="button" data-copy-url="@share" hidden>
                 @(isFa ? "کپی پیوند" : "Copy link")
             </button>
+            <span data-copy-url-status role="status"></span>
         </div>
     </article>
     <aside class="blog-aside">

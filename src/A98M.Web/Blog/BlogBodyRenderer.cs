@@ -80,6 +80,9 @@ public sealed class BlogBodyRenderer(IMarkdownRenderer markdown, IOptions<BlogOp
             image.SetAttribute("decoding", "async");
             image.RemoveAttribute("title");
 
+            if (image.Closest("a") is { } imageLink)
+                imageLink.Replace(imageLink.ChildNodes.ToArray());
+
             if (asset.Caption is { Length: > 0 } caption && image.ParentElement is { LocalName: "p" } paragraph &&
                 paragraph.Children.Length == 1 && string.IsNullOrWhiteSpace(paragraph.TextContent))
             {

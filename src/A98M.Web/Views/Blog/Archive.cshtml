@@ -15,13 +15,14 @@
         ["sort"] = request.Sort != "newest" ? request.Sort : null, ["page"] = number > 1 ? number.ToString() : null
     });
 }
-@if (request.Kind != BlogKind.Landing)
-{
-    <nav class="blog-breadcrumb" aria-label="@(isFa ? "مسیر صفحه" : "Breadcrumb")">
+<nav class="blog-breadcrumb" aria-label="@(isFa ? "مسیر صفحه" : "Breadcrumb")">
+    <a href="/@request.Culture">@(isFa ? "خانه" : "Home")</a>
+    @if (request.Kind != BlogKind.Landing)
+    {
         <a href="@BlogRoutes.Page(request.Culture)">@(isFa ? "بلاگ" : "Blog")</a>
-        <span aria-current="page">@(page.Heading)</span>
-    </nav>
-}
+    }
+    <span aria-current="page">@(page.Heading)</span>
+</nav>
 <h1>@(page.Heading)</h1>
 <form class="blog-filters" method="get" action="@basePath">
     <label>
@@ -66,12 +67,18 @@
 </form>
 @if (page.Items!.Count == 0)
 {
-    <p class="blog-empty">@(isFa ? "مقاله‌ای پیدا نشد." : "No articles found.")
+    <div class="blog-empty">
+        <partial name="_SiteIcon" model='@(request.Filtered ? "searchX" : "bookOpen")' />
+        <p>@(isFa ? "مقاله‌ای پیدا نشد." : "No articles found.")</p>
         @if (request.Filtered)
         {
             <a href="@basePath">@(isFa ? "پاک کردن فیلترها" : "Clear filters")</a>
         }
-    </p>
+        else
+        {
+            <a href="/@request.Culture">@(isFa ? "بازگشت به خانه" : "Back to home")</a>
+        }
+    </div>
 }
 else
 {

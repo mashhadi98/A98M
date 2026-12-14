@@ -186,5 +186,3 @@ html:has(.site-menu[open]) { overflow: hidden; }
 }
 [data-theme="dark"] :is(.blog-meta, .blog-main figcaption) { color: var(--site-muted); }
 [data-theme="dark"] .blog-tags a { background: var(--site-accent-soft); }
-.blog-progress { inset-block-start: 4.5rem; z-index: 11; pointer-events: none; }
-body:has(.site-header.is-compact) .blog-progress { inset-block-start: 3.5rem; }

@@ -108,11 +108,20 @@ public sealed partial class WebFoundationTests
             Assert.Contains("article:published_time", publicHtml);
             Assert.Contains("BlogPosting", publicHtml);
             Assert.Contains("Cover alternative text", publicHtml);
-            Assert.Contains("<figcaption>Image caption</figcaption>", publicHtml);
+            Assert.Contains("/public-assets/blog.js", publicHtml);
+            Assert.Contains("/public-assets/blog.css", publicHtml);
+            Assert.NotEmpty(await visitor.GetByteArrayAsync("/public-assets/blog.js"));
+            Assert.NotEmpty(await visitor.GetByteArrayAsync("/public-assets/blog.css"));
+            Assert.Contains("<code class=\"language-csharp\">", publicHtml);
+            Assert.Matches(@"(?s)<figure><img [^>]+><figcaption>Image caption</figcaption></figure>", publicHtml);
+            Assert.DoesNotContain("href=\"https://example.com/image\"", publicHtml);
             Assert.Single(Regex.Matches(publicHtml, "<h1(?:>| )").Cast<Match>());
             Assert.DoesNotContain("<script>bad", publicHtml);
             Assert.Contains(original, await visitor.GetStringAsync("/sitemap.xml"));
-            Assert.Contains("Scheduled demo", await visitor.GetStringAsync("/en/blog"));
+            var archive = await visitor.GetStringAsync("/en/blog");
+            Assert.Contains("Scheduled demo", archive);
+            Assert.DoesNotContain("/public-assets/blog.js", archive);
+            Assert.DoesNotContain("data-reading-progress", archive);
             Assert.Contains("Scheduled demo", await visitor.GetStringAsync("/en/blog/category/technical"));
             Assert.Contains("Scheduled demo", await visitor.GetStringAsync("/en/blog/tag/csharp"));
             Assert.Contains("noindex,follow", await visitor.GetStringAsync("/en/blog?q=Scheduled"));
@@ -275,7 +284,8 @@ public sealed partial class WebFoundationTests
     {
         ["__RequestVerificationToken"] = token, ["EditToken"] = editToken, ["Culture"] = "en",
         ["Title"] = "Scheduled demo", ["Slug"] = "scheduled", ["Summary"] = "A scheduled test article.",
-        ["Markdown"] = $"# Body heading\n\n![Image]({media.Url})\n\n<script>bad</script>",
+        ["Markdown"] = $"# Body heading\n\n[![Image]({media.Url})](https://example.com/image)\n\n" +
+            "```csharp\nvar sample = 1;\n```\n\n<script>bad</script>",
         ["CategoryId"] = category.ToString(), ["Tags"] = tag.ToString(), ["CoverId"] = media.Id.ToString(),
         [$"Images[{media.Id}].Alt"] = "Cover alternative text", [$"Images[{media.Id}].Caption"] = "Image caption",
         ["SeoTitle"] = "Custom SEO title"
