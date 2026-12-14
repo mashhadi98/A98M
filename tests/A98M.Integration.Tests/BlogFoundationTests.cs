@@ -148,16 +148,40 @@ public sealed partial class WebFoundationTests
             Assert.Contains(BlogDates.Iso(publish), renamed);
             Assert.DoesNotContain("/en/blog/renamed", await visitor.GetStringAsync("/sitemap.xml"));
 
+            var editAgain = await manager.GetStringAsync($"/Admin/Blog/Articles/Edit/{id}");
+            fields["Version"] = Hidden(editAgain, "Version");
+            fields["EditToken"] = Hidden(editAgain, "EditToken");
+            fields["__RequestVerificationToken"] = AntiforgeryToken(editAgain);
+            fields["Slug"] = "final-address";
+            fields["NoIndex"] = "false";
+            using (var updated = await PostAsync(manager, "/Admin/Blog/Articles/Save", fields))
+                Assert.Equal(id, ResponseId(updated));
+            const string finalUrl = "/en/blog/final-address";
+            var historicalUrls = new[] { original, "/en/blog/renamed" };
+            foreach (var url in historicalUrls)
+            {
+                using var redirect = await visitor.GetAsync(url);
+                Assert.Equal(HttpStatusCode.MovedPermanently, redirect.StatusCode);
+                Assert.Equal(finalUrl, redirect.Headers.Location?.OriginalString);
+            }
+            Assert.Contains(finalUrl, await visitor.GetStringAsync("/sitemap.xml"));
+            Assert.Contains(finalUrl, await visitor.GetStringAsync("/en/blog"));
+
             var final = await manager.GetStringAsync($"/Admin/Blog/Articles/Edit/{id}");
             using (var deleted = await PostAsync(manager, $"/Admin/Blog/Articles/{id}/delete", new()
             {
                 ["version"] = Hidden(final, "Version"), ["__RequestVerificationToken"] = AntiforgeryToken(final)
             }))
                 Assert.Equal(HttpStatusCode.Redirect, deleted.StatusCode);
-            using (var gone = await visitor.GetAsync("/en/blog/renamed"))
+            var sitemapAfterDelete = await visitor.GetStringAsync("/sitemap.xml");
+            var archiveAfterDelete = await visitor.GetStringAsync("/en/blog");
+            foreach (var url in historicalUrls.Append(finalUrl))
+            {
+                using var gone = await visitor.GetAsync(url);
                 Assert.Equal(HttpStatusCode.Gone, gone.StatusCode);
-            using (var historical = await visitor.GetAsync(original))
-                Assert.Equal(HttpStatusCode.Gone, historical.StatusCode);
+                Assert.DoesNotContain(url, sitemapAfterDelete);
+                Assert.DoesNotContain(url, archiveAfterDelete);
+            }
             using (var removedImage = await visitor.GetAsync("/media/blog/" + media.Id))
                 Assert.Equal(HttpStatusCode.NotFound, removedImage.StatusCode);
         }

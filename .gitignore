@@ -10,3 +10,4 @@ TestResults/
 appsettings.*.local.json
 node_modules/
 src/A98M.Web/wwwroot/admin-assets/
+src/A98M.Web/wwwroot/public-assets/

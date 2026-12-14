@@ -87,7 +87,8 @@ internal sealed class BlogReader(BlogContext db, TimeProvider clock) :
         if (ids.Count == 0)
             return new Dictionary<Guid, long>();
         return await Visible(clock.GetUtcNow()).Where(x => ids.Contains(x.Id))
-            .Select(x => new { x.Id, x.Metrics.Count }).ToDictionaryAsync(x => x.Id, x => x.Count, ct);
+            .Select(x => new { x.Id, Count = x.Metrics == null ? 0L : x.Metrics.Count })
+            .ToDictionaryAsync(x => x.Id, x => x.Count, ct);
     }
 
     public async Task<long?> CountViewAsync(Guid id, CancellationToken ct)

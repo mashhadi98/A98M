@@ -1,0 +1,14 @@
+@model A98M.Web.Portfolio.HomepageHeading
+<header class="home-section-heading">
+    <div>
+        <h2 id="@Model.Id">@Model.Title</h2>
+        @if (Model.Description is { } description)
+        {
+            <p>@description</p>
+        }
+    </div>
+    @if (Model.Link is { } href)
+    {
+        <a class="home-button home-button-outline" href="@href">@Model.LinkLabel</a>
+    }
+</header>

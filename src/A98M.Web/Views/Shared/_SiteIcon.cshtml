@@ -1,0 +1,18 @@
+@model string
+@{
+    var icon = Model.ToLowerInvariant() switch
+    {
+        "diagram-project" or "architecture" or "boxes" or "layers" => "layers",
+        "network-wired" or "cpu" => "cpu",
+        "terminal" or "code" => "code",
+        "building" or "briefcase" => "briefcase",
+        "bookopen" => "bookOpen",
+        "arrowup" => "arrowUp",
+        "server" or "plug" or "comments" or "database" or "globe" or "menu" or "github" or "linkedin" or "mail" or "send" => Model.ToLowerInvariant(),
+        _ => "layers"
+    };
+}
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <use href="@(Url.Content("~/images/site-icons.svg") + "#" + icon)"></use>
+</svg>

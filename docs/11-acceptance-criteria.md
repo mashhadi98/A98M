@@ -3,20 +3,20 @@
 > هر مورد Given/When/Then یا check قابل مشاهده است. وضعیت `[ ]` به معنی «هنوز اجرا/تست نشده» است، نه شکست.
 
 ## کاربری عمومی و زبان
-- [ ] **AC-001** Given URL `/fa`, When page loads, Then `lang=fa`, RTL, Vazir, ۸ سکشن به ترتیب مشخص و متن فارسی مستقل دیده شود.
-- [ ] **AC-002** Given URL `/en`, Then LTR و محتوای مستقل EN نمایش داده شود؛ هیچ ترجمه خودکار/اجباری انجام نشود.
+- [x] **AC-001** Given URL `/fa`, When page loads, Then `lang=fa`, RTL, Vazir, ۸ سکشن به ترتیب مشخص و متن فارسی مستقل دیده شود.
+- [x] **AC-002** Given URL `/en`, Then LTR و محتوای مستقل EN نمایش داده شود؛ هیچ ترجمه خودکار/اجباری انجام نشود.
 - [ ] **AC-003** Given صفحه بدون counterpart واقعی, When زبان عوض می‌شود, Then homepage زبان مقصد باز شود، نه 404 جعلی یا URL اختراعی.
-- [ ] **AC-004** Header ابتدا transparent، پس از scroll sticky compact، در موبایل Offcanvas جهت درست و Escape/Backdrop/Focus بازگشت کار کند؛ تنها لوگوی اصلی AM نمایش داده شود.
-- [ ] **AC-005** Theme Light/Dark/System با sessionStorage در همان تب پابرجا بماند؛ متن FA/EN و شکل UI پایدار.
-- [ ] **AC-006** Hero animation مرحله‌ای در هر ورود و Refresh اجرا شود؛ با reduced motion/no JS متن کامل خوانا و در HTML موجود باشد؛ عکس ثابت.
-- [ ] **AC-007** هفت سکشن بعدی یک‌بار با scroll fade ظاهر شوند؛ reduced motion بدون animation و هیچ بخش مخفی‌شده دائمی باقی نماند.
-- [ ] **AC-008** وقتی بخش خالی است، Heading بخش و Empty State icon/message/CTA مرتبط نمایش داده شود؛ هیچ سکشنی حذف نشود.
-- [ ] **AC-009** Footer یک ردیف، copyright سال جاری، فقط لینک‌های non-empty و هیچ لینک اضافی نداشته باشد.
+- [x] **AC-004** Header ابتدا transparent، پس از scroll sticky compact، در موبایل Offcanvas جهت درست و Escape/Backdrop/Focus بازگشت کار کند؛ تنها لوگوی اصلی AM نمایش داده شود.
+- [x] **AC-005** Theme Light/Dark/System با sessionStorage در همان تب پابرجا بماند؛ متن FA/EN و شکل UI پایدار.
+- [x] **AC-006** Hero animation مرحله‌ای در هر ورود و Refresh اجرا شود؛ با reduced motion/no JS متن کامل خوانا و در HTML موجود باشد؛ عکس ثابت.
+- [x] **AC-007** هفت سکشن بعدی یک‌بار با scroll fade ظاهر شوند؛ reduced motion بدون animation و هیچ بخش مخفی‌شده دائمی باقی نماند.
+- [x] **AC-008** هر هشت بخش عنوان و حالت خالی با آیکون و پیام دارند. اگر مقصد معتبری وجود داشته باشد، حالت خالی پیوند مرتبط هم دارد.
+- [x] **AC-009** Footer یک ردیف، copyright سال جاری، فقط لینک‌های non-empty و هیچ لینک اضافی نداشته باشد.
 
 ## Blog/Markdown
 - [ ] **AC-010** آرشیو Blog با ۱۲ مورد در صفحه + pagination numbered قابل لینک و حفظ filter/search/sort کار کند.
 - [ ] **AC-011** Search در title/summary/body؛ filter Category/Tag و sort newest/oldest/most-viewed؛ نتایج فقط Published.
-- [ ] **AC-012** Homepage فقط ۳ Published جدید همان زبان را در کارت‌ها نشان دهد، زمان مطالعه در کارت‌ها **نباشد**.
+- [x] **AC-012** Homepage فقط ۳ Published جدید همان زبان را در کارت‌ها نشان دهد، زمان مطالعه در کارت‌ها **نباشد**.
 - [ ] **AC-013** جزئیات مقاله date/read-time/category در یک ردیف، Tagها ردیف بعد، تصویر در مرکز با max-width و aspect محفوظ.
 - [ ] **AC-014** TOC از headings خودکار، Sticky دسکتاپ، Accordion پیش‌فرض بسته در موبایل قبل از متن؛ suggestions/categories آخر مقاله روی موبایل.
 - [ ] **AC-015** Markdown Code block syntax highlight، line numbers، دکمه Copy *همه کد بدون شماره خطوط* و code >20 line collapse/expand کار کند؛ select عادی.
@@ -46,7 +46,7 @@
 - [ ] **AC-035** Article SEO advanced و Static SEO per locale در admin مربوط؛ Settings عمومی فقط ۴ URL/contact value.
 - [ ] **AC-036** Contact messages list read/unread/search(name/email/subject)/newest/page/detail/delete و بدون reply/export/bulk.
 - [ ] **AC-037** Project manual sort per locale و انتخاب ۳ Featured مستقل؛ Case Study Save=Published.
-- [ ] **AC-038** Change Article Slug: URL قدیمی 301 مستقیم به نهایی بدون chain؛ URL حذف‌شده 410 و از sitemap/archive حذف.
+- [x] **AC-038** پس از تغییر پیاپی Slug، هر URL قدیمی مستقیماً با 301 به URL نهایی می‌رود. پس از حذف، URL فعلی و آدرس‌های قدیمی 410 می‌دهند و از Sitemap و آرشیو حذف می‌شوند.
 - [ ] **AC-039** Published articles must have exact one Category؛ Tag count unrestricted؛ category/tag archives localized.
 
 ## n8n receiver

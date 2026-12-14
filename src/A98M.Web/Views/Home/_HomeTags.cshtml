@@ -1,0 +1,10 @@
+@model IEnumerable<string>
+@if (Model.Any())
+{
+    <ul class="home-tags" role="list">
+        @foreach (var tag in Model)
+        {
+            <li><bdi>@tag</bdi></li>
+        }
+    </ul>
+}

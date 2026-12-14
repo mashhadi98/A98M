@@ -177,16 +177,41 @@ public sealed partial class WebFoundationTests
             Assert.Contains("/fa/projects/sample", sitemap);
             Assert.DoesNotContain("/en/projects/renamed", sitemap);
 
+            var editAgain = await manager.GetStringAsync($"/Admin/Projects/Edit/{enId}");
+            fields["Version"] = Hidden(editAgain, "Version");
+            fields["EditToken"] = Hidden(editAgain, "EditToken");
+            fields["__RequestVerificationToken"] = AntiforgeryToken(editAgain);
+            fields["Slug"] = "final-address";
+            fields["NoIndex"] = "false";
+            using (var updated = await PostAsync(manager, "/Admin/Projects/Save", fields))
+                Assert.Equal(enId, await ReadProjectIdAsync(updated));
+            const string finalUrl = "/en/projects/final-address";
+            var historicalUrls = new[] { englishUrl, "/en/projects/renamed" };
+            foreach (var url in historicalUrls)
+            {
+                using var redirect = await visitor.GetAsync(url);
+                Assert.Equal(HttpStatusCode.MovedPermanently, redirect.StatusCode);
+                Assert.Equal(finalUrl, redirect.Headers.Location?.OriginalString);
+            }
+            Assert.Contains(finalUrl, await visitor.GetStringAsync("/sitemap.xml"));
+            Assert.Contains(finalUrl, await visitor.GetStringAsync("/en/projects?page=2"));
+
             var current = await manager.GetStringAsync($"/Admin/Projects/Edit/{enId}");
             using (var deleted = await PostAsync(manager, $"/Admin/Projects/Delete/{enId}", new()
             {
                 ["__RequestVerificationToken"] = AntiforgeryToken(current), ["version"] = Hidden(current, "Version")
             }))
                 Assert.Equal(HttpStatusCode.Redirect, deleted.StatusCode);
-            using (var gone = await visitor.GetAsync("/en/projects/renamed"))
+            var sitemapAfterDelete = await visitor.GetStringAsync("/sitemap.xml");
+            var archiveAfterDelete = await visitor.GetStringAsync("/en/projects");
+            foreach (var url in historicalUrls.Append(finalUrl))
+            {
+                using var gone = await visitor.GetAsync(url);
                 Assert.Equal(HttpStatusCode.Gone, gone.StatusCode);
-            using (var historical = await visitor.GetAsync(englishUrl))
-                Assert.Equal(HttpStatusCode.Gone, historical.StatusCode);
+                Assert.DoesNotContain($"https://a98m.ir{url}</loc>", sitemapAfterDelete);
+                Assert.DoesNotContain($"href=\"{url}\"", archiveAfterDelete);
+            }
+            Assert.Contains("/fa/projects/sample", sitemapAfterDelete);
             using (var removedCover = await visitor.GetAsync("/media/projects/" + cover.Id))
                 Assert.Equal(HttpStatusCode.NotFound, removedCover.StatusCode);
             Assert.DoesNotContain(enId, (await commands.OrderAsync("en", CancellationToken.None)).Featured);

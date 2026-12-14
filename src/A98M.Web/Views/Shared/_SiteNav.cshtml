@@ -1,0 +1,14 @@
+@using A98M.Application.Blog
+@using A98M.Application.Portfolio
+@model string
+@{
+    var fa = Model == "fa";
+    var home = "/" + Model;
+    var path = Context.Request.Path.Value;
+}
+<a href="@home" aria-current="@(path == home ? "page" : null)">@(fa ? "خانه" : "Home")</a>
+<a href="@BlogRoutes.Page(Model)">@(fa ? "بلاگ" : "Blog")</a>
+<a href="@PortfolioRoutes.Page(Model)">@(fa ? "پروژه‌ها" : "Projects")</a>
+<a href="@ExperienceRoutes.Resume(Model)">@(fa ? "رزومه" : "Résumé")</a>
+<a href="@(home + "#about")">@(fa ? "دربارهٔ من" : "About")</a>
+<a href="@(home + "#contact")">@(fa ? "تماس" : "Contact")</a>

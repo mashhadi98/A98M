@@ -1,0 +1,63 @@
+@using A98M.Application.Portfolio
+@using A98M.Web.Portfolio
+@model HomepageViewModel
+@{
+    var home = Model.Home;
+    var hero = home.Hero;
+    var leads = hero.Lines ?? [];
+    var links = new[] { hero.PrimaryCta, hero.SecondaryCta }.Where(link => link?.Url is not null).ToArray();
+}
+<div class="terminal-window" data-home-terminal>
+    <div class="terminal-titlebar" dir="ltr">
+        <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Terminal</span>
+    </div>
+    <div class="terminal-body">
+        @if (leads.Count > 0 || hero.Prompt is not null)
+        {
+            <div class="terminal-commands" data-terminal-stage>
+                @if (leads.Count == 0)
+                {
+                    <p dir="ltr"><b>@hero.Prompt</b></p>
+                }
+                @foreach (var line in leads)
+                {
+                    <p dir="ltr"><b>@(hero.Prompt ?? ">")</b> <bdi dir="auto" data-terminal-line>@line</bdi></p>
+                }
+            </div>
+        }
+        <h1 id="hero-heading" data-terminal-stage>@(hero.Title ?? Model.Local("خانه", "Home"))</h1>
+        @if (hero.Description is { } description)
+        {
+            <p class="terminal-description" data-terminal-stage>@description</p>
+        }
+        @if (hero.Title is null && hero.Description is null && leads.Count == 0 && (hero.Tags?.Count ?? 0) == 0)
+        {
+            <partial name="_EmptyState" model='new HomepageEmptyState(Model.Local("هنوز محتوای معرفی ثبت نشده است.", "No homepage introduction has been added yet."), ExperienceRoutes.Resume(home.Culture), Model.Local("مشاهدهٔ رزومه", "View résumé"))' />
+        }
+        <div class="terminal-tags" data-terminal-stage><partial name="_HomeTags" model="hero.Tags ?? []" /></div>
+        @if (links.Length > 0)
+        {
+            <div class="terminal-actions" data-terminal-stage>
+                @for (var index = 0; index < links.Length; index++)
+                {
+                    <a class="home-button @(index == 0 ? "home-button-primary" : "home-button-outline")" href="@links[index]!.Url">@links[index]!.Label</a>
+                }
+            </div>
+        }
+    </div>
+</div>
+@if (home.HeroPortrait is { } portrait && portrait.Sizes.LastOrDefault() is { } size)
+{
+    var sources = string.Join(", ", portrait.Sizes.Select(item =>
+        $"{HomepagePortraitRoutes.Image(home.Culture, portrait.Id, item.Width)} {item.Width}w"));
+    <figure class="homepage-portrait">
+        <img src="@HomepagePortraitRoutes.Image(home.Culture, portrait.Id, size.Width)"
+             srcset="@sources" sizes="(max-width: 425px) calc(100vw - 32px), 392px"
+             width="@size.Width" height="@size.Height" alt="@portrait.Alt" fetchpriority="high" decoding="async">
+        @if (portrait.Caption is { } caption)
+        {
+            <figcaption>@caption</figcaption>
+        }
+    </figure>
+}

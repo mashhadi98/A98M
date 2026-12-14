@@ -1,10 +1,27 @@
 import { build } from 'esbuild-wasm';
-import { copyFile, mkdir } from 'node:fs/promises';
+import { copyFile, mkdir, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const output = resolve('../wwwroot/admin-assets');
+const publicOutput = resolve('../wwwroot/public-assets');
+const fonts = ['vazirmatn', 'dm-sans', 'jetbrains-mono'];
+const fontFiles = resolve(publicOutput, 'files');
 await mkdir(output, { recursive: true });
+await mkdir(fontFiles, { recursive: true });
 await Promise.all([
+    copyFile('node_modules/bootstrap/dist/css/bootstrap.min.css', resolve(publicOutput, 'bootstrap.min.css')),
+    copyFile('node_modules/bootstrap/dist/css/bootstrap.rtl.min.css', resolve(publicOutput, 'bootstrap.rtl.min.css')),
+    copyFile('node_modules/bootstrap/LICENSE', resolve(publicOutput, 'LICENSE-Bootstrap.txt')),
+    ...fonts.map(async font => {
+        const source = `node_modules/@fontsource-variable/${font}`;
+        const files = await readdir(`${source}/files`);
+        await Promise.all([
+            copyFile(`${source}/index.css`, resolve(publicOutput, `${font}.css`)),
+            copyFile(`${source}/LICENSE`, resolve(publicOutput, `LICENSE-${font}.txt`)),
+            ...files.filter(file => file.endsWith('-wght-normal.woff2'))
+                .map(file => copyFile(`${source}/files/${file}`, resolve(fontFiles, file)))
+        ]);
+    }),
     copyFile('node_modules/admin-lte/dist/css/adminlte.min.css', resolve(output, 'adminlte.css')),
     copyFile('node_modules/admin-lte/LICENSE', resolve(output, 'LICENSE-AdminLTE.txt')),
     copyFile('node_modules/@milkdown/crepe/LICENSE', resolve(output, 'LICENSE-Milkdown.txt')),

@@ -135,9 +135,12 @@ public sealed partial class WebFoundationTests
                 HomepageArticle(enCategory, "third", now.AddDays(-2)), HomepageArticle(enCategory, "fourth", now.AddDays(-3)),
                 HomepageArticle(enCategory, "draft", null), HomepageArticle(enCategory, "scheduled", now.AddMinutes(2)),
                 HomepageArticle(faCategory, "fa-latest", now), HomepageArticle(faCategory, "fa-scheduled", now.AddMinutes(1)));
+            blog.ArticleViews.Add(new BlogArticleViews { ArticleId = latest.Id, Count = 41 });
             await blog.SaveChangesAsync();
 
-            await using var site = new TestSite(HomepageSettings(connection, storage), clock);
+            var settings = HomepageSettings(connection, storage);
+            settings["ContactSettings:GithubUrl"] = "https://example.test/profile";
+            await using var site = new TestSite(settings, clock);
             using var visitor = CreateClient(site);
             await using var scope = site.Services.CreateAsyncScope();
             var projects = scope.ServiceProvider.GetRequiredService<IProjectAdministration>();
@@ -164,10 +167,31 @@ public sealed partial class WebFoundationTests
             Assert.Equal(["fa job 3", "fa job 2"], fa.CareerJourney.Items.Select(x => x.Title));
             Assert.Equal(3, fa.CareerJourney.Items[0].Technologies.Count);
             Assert.Equal(ExperienceRoutes.Anchor(english.Id), Assert.Single(en.CareerJourney.Items).AnchorKey);
-            Assert.Contains("/fa/resume#" + ExperienceRoutes.Anchor(recent.Id), await visitor.GetStringAsync("/fa"));
+            var faHtml = WebUtility.HtmlDecode(await visitor.GetStringAsync("/fa"));
+            var enHtml = WebUtility.HtmlDecode(await visitor.GetStringAsync("/en"));
+            AssertHomepageSections(faHtml, "fa", "rtl");
+            AssertHomepageSections(enHtml, "en", "ltr");
+            Assert.Contains("/fa/resume#" + ExperienceRoutes.Anchor(recent.Id), faHtml);
+            Assert.Contains("هنوز خدماتی ثبت نشده است.", faHtml);
+            Assert.Contains("The contact form is currently unavailable.", enHtml);
+            var footer = enHtml[enHtml.IndexOf("<footer", StringComparison.Ordinal)..];
+            Assert.Contains("href=\"https://example.test/profile\"", footer);
+            Assert.DoesNotContain("LinkedIn", footer);
+            Assert.DoesNotContain("mailto:", footer);
+            Assert.Contains("41 views", enHtml);
+            Assert.Contains("0 views", enHtml);
+            Assert.Contains("href=\"/en/blog/latest\"", enHtml);
+            Assert.DoesNotContain("href=\"/en/blog/fourth\"", enHtml);
+            Assert.DoesNotContain("href=\"/en/blog/draft\"", enHtml);
+            Assert.DoesNotContain("href=\"/fa/blog/fa-latest\"", enHtml);
+            var metrics = scope.ServiceProvider.GetRequiredService<IBlogPublicData>();
+            Assert.Equal(42, await metrics.CountViewAsync(latest.Id, default));
+            Assert.Contains("42 views", await visitor.GetStringAsync("/en"));
+            Assert.Same(en, await ReadHomepageAsync(site, "en"));
 
             clock.UtcNow = now.AddMinutes(1);
             Assert.Equal("fa-scheduled", (await ReadHomepageAsync(site, "fa")).FeaturedArticles.Items[0].Slug);
+            Assert.Contains("href=\"/fa/blog/fa-scheduled\"", await visitor.GetStringAsync("/fa"));
             Assert.Same(en, await ReadHomepageAsync(site, "en"));
             clock.UtcNow = now.AddMinutes(2);
             Assert.Equal("scheduled", (await ReadHomepageAsync(site, "en")).FeaturedArticles.Items[0].Slug);
@@ -224,6 +248,19 @@ public sealed partial class WebFoundationTests
 
     private static Task<HomepageResult> ReadHomepageAsync(TestSite site, string culture) =>
         site.Services.GetRequiredService<IContentCache>().GetOrCreateAsync<HomepageQuery, HomepageResult>(new(culture));
+
+    private static void AssertHomepageSections(string html, string language, string direction)
+    {
+        Assert.Contains($"lang=\"{language}\" dir=\"{direction}\"", html);
+        string[] ids = ["hero", "expertise", "case-studies", "featured-articles", "career-journey", "services", "about", "contact"];
+        var previousIndex = -1;
+        foreach (var id in ids)
+        {
+            var index = html.IndexOf($"id=\"{id}\"", StringComparison.Ordinal);
+            Assert.True(index > previousIndex, $"Missing or out-of-order homepage section {id}.");
+            previousIndex = index;
+        }
+    }
 
     private static Project HomepageProject(string culture, int position, DateTimeOffset now) => new()
     {

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <UserSecretsId>A98M.Web.Development</UserSecretsId>
-    <DefaultItemExcludes>$(DefaultItemExcludes);.local/**;appsettings.*.local.json;ClientAssets/node_modules/**;wwwroot/admin-assets/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);.local/**;appsettings.*.local.json;ClientAssets/node_modules/**;wwwroot/admin-assets/**;wwwroot/public-assets/**</DefaultItemExcludes>
     <NpmCommand Condition="$([MSBuild]::IsOSPlatform('Windows'))">npm.cmd</NpmCommand>
     <NpmCommand Condition="'$(NpmCommand)' == ''">npm</NpmCommand>
   </PropertyGroup>
@@ -24,7 +24,7 @@
   </Target>
   <Target Name="BuildBlogAssets" DependsOnTargets="RestoreBlogAssets"
           Inputs="ClientAssets/package-lock.json;ClientAssets/build.mjs;ClientAssets/admin.js;ClientAssets/editor.js"
-          Outputs="wwwroot/admin-assets/admin.js;wwwroot/admin-assets/adminlte.css;wwwroot/admin-assets/editor.js;wwwroot/admin-assets/editor.css"
+          Outputs="wwwroot/admin-assets/admin.js;wwwroot/admin-assets/adminlte.css;wwwroot/admin-assets/editor.js;wwwroot/admin-assets/editor.css;wwwroot/public-assets/bootstrap.min.css;wwwroot/public-assets/bootstrap.rtl.min.css;wwwroot/public-assets/LICENSE-Bootstrap.txt;wwwroot/public-assets/vazirmatn.css;wwwroot/public-assets/dm-sans.css;wwwroot/public-assets/jetbrains-mono.css"
           Condition="'$(DesignTimeBuild)' != 'true'">
     <Exec Command="$(NpmCommand) run build" WorkingDirectory="ClientAssets" />
   </Target>
@@ -32,6 +32,7 @@
           DependsOnTargets="BuildBlogAssets" Condition="'$(DesignTimeBuild)' != 'true'">
     <ItemGroup>
       <Content Include="wwwroot/admin-assets/**" CopyToPublishDirectory="PreserveNewest" />
+      <Content Include="wwwroot/public-assets/**" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>
 </Project>

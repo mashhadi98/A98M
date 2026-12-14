@@ -29,10 +29,10 @@
   - [x] تحویل دوم B02: مدیریت سوابق شغلی، دو سابقهٔ اخیر در Career Journey و رزومهٔ پایهٔ هر زبان با Anchor پایدار.
   - [x] تحویل سوم B02: مدل و Query کش‌شدهٔ هشت بخش صفحهٔ اصلی برای هر زبان، با پروژه‌های شاخص، مقاله‌های اخیر و سوابق شغلی.
 - [x] B03: آپلود امن و پیش‌نمایش تصویر Hero برای هر زبان، Alt و Caption، نمایش واکنش‌گرای WebP و پاک‌سازی فایل‌ها همراه با بررسی آپلودهای بلاگ و پروژه.
-- [ ] B04: Content cache invalidation tests, redirects 301 & tombstone 410.
+- [x] B04: تست ابطال کش و استقلال زبان‌ها، ریدایرکت مستقیم 301 پس از دو تغییر پیاپی Slug و پاسخ 410 پس از حذف. آرشیو و Sitemap دیگر URL محتوای حذف‌شده را ندارند.
 
 ### Sprint C — Public Pages [P0]
-- [ ] C01: Home all 8 sections + Hero terminal + empty states.
+- [x] C01: صفحهٔ اصلی فارسی و انگلیسی با هشت بخش، Hero ترمینالی، حالت‌های خالی و بنر تماس. فرم فعال تماس در C04 تحویل می‌شود.
 - [ ] C02: Blog archive/detail/Search/TOC/code/share/reading progress.
 - [ ] C03: Projects list/detail + Resume HTML from source PDFs.
 - [ ] C04: Contact primary/fallback CAPTCHA and success state + Error pages.
