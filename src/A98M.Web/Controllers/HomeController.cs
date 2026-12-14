@@ -1,18 +1,18 @@
-using A98M.Application.Blog;
-using A98M.Application.Caching;
-using A98M.Application.Portfolio;
+using A98M.Web.Contact;
 using A98M.Web.Portfolio;
 using Microsoft.AspNetCore.Mvc;
 
 namespace A98M.Web.Controllers;
 
-public sealed class HomeController(IContentCache cache, IBlogPublicData blog) : Controller
+public sealed class HomeController(HomepageModels models, ContactForms forms) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index([FromRoute] string culture, CancellationToken ct)
     {
-        var homepage = await cache.GetOrCreateAsync<HomepageQuery, HomepageResult>(new(culture), ct);
-        var articleIds = homepage.FeaturedArticles.Items.Select(article => article.Id).ToArray();
-        return View(new HomepageViewModel(homepage, await blog.ReadViewsAsync(articleIds, ct)));
+        var homepage = await models.ReadAsync(culture, ct);
+        var form = TempData.Remove(ContactController.ReceiptKey(culture, onHome: true))
+            ? forms.Success(HttpContext, culture, onHome: true, homepage.ContactCta)
+            : forms.Create(HttpContext, culture, onHome: true);
+        return View(await models.BuildAsync(homepage, form, ct));
     }
 }

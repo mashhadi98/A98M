@@ -89,6 +89,7 @@ public sealed class TechnicalServicesTests
     [InlineData(200, "{\"success\":true,\"hostname\":\"a98m.ir\"}", CaptchaVerification.Valid)]
     [InlineData(200, "{\"success\":true,\"hostname\":\"wrong.example\"}", CaptchaVerification.Invalid)]
     [InlineData(200, "{\"success\":false,\"error-codes\":[\"timeout-or-duplicate\"]}", CaptchaVerification.Invalid)]
+    [InlineData(400, "{}", CaptchaVerification.Invalid)]
     [InlineData(503, "{}", CaptchaVerification.Unavailable)]
     public async Task ClassifiesGoogleVerificationResponses(int httpStatus, string body, CaptchaVerification expected)
     {
@@ -104,6 +105,27 @@ public sealed class TechnicalServicesTests
         Assert.Equal(expected, await provider.GetRequiredService<ICaptchaVerifier>().VerifyAsync("test-token"));
     }
 
+    [Fact]
+    public async Task ExpiresLocalChallengesAndSeparatesBrowserScopes()
+    {
+        var clock = new CaptchaClock();
+        await using var provider = CreateServices(Path.GetTempPath()).AddSingleton<TimeProvider>(clock).BuildServiceProvider();
+        var captcha = provider.GetRequiredService<ILocalCaptcha>();
+        var challenge = captcha.Create("first");
+        Assert.Null(captcha.GetDisplayCode(challenge.Id, "other"));
+        Assert.False(captcha.TryVerify(challenge.Id, challenge.DisplayCode, "other"));
+        Assert.Equal(challenge.DisplayCode, captcha.GetDisplayCode(challenge.Id, "first"));
+        clock.Now = clock.Now.AddMinutes(3);
+        Assert.Null(captcha.GetDisplayCode(challenge.Id, "first"));
+        Assert.False(captcha.TryVerify(challenge.Id, challenge.DisplayCode, "first"));
+    }
+
+    private sealed class CaptchaClock : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = new(2026, 12, 14, 0, 0, 0, TimeSpan.Zero);
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
     private static ServiceCollection CreateServices(string root, Dictionary<string, string?>? configuration = null)
     {
         var services = new ServiceCollection();
@@ -117,7 +139,7 @@ public sealed class TechnicalServicesTests
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Assert.Equal(HttpMethod.Post, request.Method);
-            Assert.Equal("https://www.google.com/recaptcha/api/siteverify", request.RequestUri?.AbsoluteUri);
+            Assert.Equal("https://www.recaptcha.net/recaptcha/api/siteverify", request.RequestUri?.AbsoluteUri);
             Assert.Contains("response=test-token", await request.Content!.ReadAsStringAsync(ct));
             return new HttpResponseMessage(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
         }

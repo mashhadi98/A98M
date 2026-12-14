@@ -25,15 +25,12 @@ public static class InfrastructureServices
         services.AddSingleton<IFileStore>(provider => new LocalFileStore(fileRoot(provider)));
         services.AddSingleton<IMarkdownRenderer, MarkdownRenderer>();
 
-        services.AddOptions<RecaptchaOptions>().Bind(configuration.GetSection("Recaptcha"))
-            .Validate(options => string.IsNullOrWhiteSpace(options.Secret) ||
-                                 Uri.CheckHostName(options.ExpectedHostName) == UriHostNameType.Dns,
-                "Recaptcha:ExpectedHostName is required when the secret is configured.")
-            .ValidateOnStart();
+        services.Configure<RecaptchaOptions>(configuration.GetSection("Recaptcha"));
         services.AddHttpClient<ICaptchaVerifier, GoogleCaptchaVerifier>(client => client.Timeout = TimeSpan.FromSeconds(4))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ILocalCaptcha, LocalCaptcha>();
+        services.AddSingleton<ICaptchaMedia, CaptchaMedia>();
         return services;
     }
 }

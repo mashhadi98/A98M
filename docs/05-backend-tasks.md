@@ -7,7 +7,7 @@
 - [ ] **T-BE-02** EF Core SQL Server، migration و DbContext با مدل [03-database.md](03-database.md).
 - [ ] **T-BE-03** CQRS commands/queries و validation برای content management؛ pagination Result type؛ error mapping.
 - [ ] **T-BE-04** Route localization `/fa|/en`, culture, redirect root to default locale policy؛ switch equivalent fallback Home.
-- [ ] **T-BE-05** Custom exceptions 404/410/500، redirect 301، status preservation، مسیر SEO-friendly.
+- [x] **T-BE-05** Custom exceptions 404/410/500، redirect 301، status preservation، مسیر SEO-friendly.
 
 ## Homepage / content
 - [ ] **T-BE-06** Query صفحه اصلی: هشت سکشن اجباری، locale-specific JSON/records، سه featured projects منتخب، سه latest articles, دو latest experiences.
@@ -23,9 +23,9 @@
 - [ ] **T-BE-16** Work experience model, 2 latest homepage + all online resume + stable anchors.
 
 ## Forms / messages
-- [ ] **T-BE-17** Shared ContactSubmission application service برای صفحه Contact و Homepage CTA؛ required fields، optional phone، DB، IsRead=false، server-side validation.
-- [ ] **T-BE-18** reCAPTCHA verification server-side؛ unavailable-config mode uses custom 6-character challenge؛ failure of challenge **does not** switch challenge؛ message result persisted only on success.
-- [ ] **T-BE-19** Contact RateLimiter/IP strategy با حفظ privacy؛ validation errors retain inputs؛ no SMTP or notifications.
+- [x] **T-BE-17** Shared ContactSubmission application service برای صفحه Contact و Homepage CTA؛ required fields، optional phone، DB، IsRead=false، server-side validation.
+- [x] **T-BE-18** اعتبارسنجی Google reCAPTCHA سمت سرور و صدور چالش تصویری و صوتی شش‌کاراکتری در وضعیت عدم دسترسی. پاسخ ردشده یا منقضی در همان حالت Google باقی می‌ماند.
+- [x] **T-BE-19** Contact RateLimiter/IP strategy با حفظ privacy؛ validation errors retain inputs؛ no SMTP or notifications.
 
 ## File storage and images
 - [ ] **T-BE-20** Upload pipeline: whitelist image formats (not based on MIME only), validate decoded bytes/dimensions/size، safe random file names؛ reject SVG/script/image bombs.

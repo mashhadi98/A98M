@@ -23,7 +23,7 @@
 ## تست‌ها
 - [ ] **T-QA-01** Unit: domain rules/slug uniqueness/read time/redirect decisions/date culture/mapping.
 - [ ] **T-QA-02** Integration: n8n API key invalid, duplicate UUID concurrency, draft, base64 malformed/oversize, missing stage and publish guard.
-- [ ] **T-QA-03** Integration: contact reCAPTCHA availability behavior, rate limit, validation, DB save, read/unread and deletion; no sending email.
+- [x] **T-QA-03** Integration: contact reCAPTCHA availability behavior, rate limit, validation, DB save, read/unread and deletion; no sending email.
 - [ ] **T-QA-04** MVC: FA/EN route, language fallback, search/filter/page, view counters, sitemap, 301 chains and 410 tombstones.
 - [ ] **T-QA-05** UI E2E: navigation, keyboard/focus, mobile drawer, theme mode, Terminal every entry, reduced motion, Toc, Expand code, Copy code, Share icons.
 - [ ] **T-QA-06** Cross browser and performance baseline؛ WCAG 2.2 AA target audit؛ production smoke tests.

@@ -7,7 +7,8 @@
     var direction = persian ? "rtl" : "ltr";
     var head = ViewData["BlogHead"] as BlogHead;
     var otherLanguage = BlogRoutes.OtherCulture(language);
-    var translation = head?.TranslationPath ?? head?.Seo.AlternatePath ?? "/" + otherLanguage;
+    var translation = head?.TranslationPath ?? head?.Seo.AlternatePath ??
+        (ViewData["TranslationPath"] as string) ?? "/" + otherLanguage;
     var navLabel = persian ? "پیمایش اصلی" : "Main navigation";
     var styles = persian ? "~/public-assets/bootstrap.rtl.min.css" : "~/public-assets/bootstrap.min.css";
     var copyrightYear = BlogDates.TehranTime(DateTimeOffset.UtcNow).Year;

@@ -1,0 +1,103 @@
+@using A98M.Domain.Contact
+@using A98M.Web.Contact
+@model ContactForm
+@{
+    var status = Model.Prefix + "-status";
+    var fields = new (string Name, string Label, string? Value, int Limit, string Type, string? Autocomplete, bool Required)[]
+    {
+        ("FullName", Model.Local("نام و نام خانوادگی", "Full name"), Model.Input.FullName, ContactMessage.NameLimit, "text", "name", true),
+        ("Email", Model.Local("ایمیل", "Email"), Model.Input.Email, ContactMessage.EmailLimit, "email", "email", true),
+        ("Phone", Model.Local("تلفن (اختیاری)", "Phone (optional)"), Model.Input.Phone, ContactMessage.PhoneLimit, "tel", "tel", false),
+        ("Subject", Model.Local("موضوع", "Subject"), Model.Input.Subject, ContactMessage.SubjectLimit, "text", null, true),
+        ("Message", Model.Local("پیام", "Message"), Model.Input.Message, ContactMessage.MessageLimit, "textarea", null, true)
+    };
+}
+<div class="contact-panel" data-contact-panel>
+    @if (Model.Success is not null)
+    {
+        <p class="contact-success" data-contact-focus role="status" tabindex="-1">@Model.Success</p>
+    }
+    else
+    {
+        <form class="contact-form" method="post" action="/@Model.Culture/contact" data-contact-form
+              data-loading="@Model.Local("در حال ارسال…", "Sending…")"
+              data-request-error="@Model.Local("ارسال انجام نشد. دوباره تلاش کنید.", "The request failed. Try again.")">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Surface" value="@(Model.OnHome ? "home" : "page")">
+            @if (Model.Notice is not null)
+            {
+                <p id="@status" class="contact-error" data-contact-focus role="alert" tabindex="-1">@Model.Notice</p>
+            }
+            @foreach (var field in fields)
+            {
+                var id = Model.Prefix + "-" + field.Name;
+                var error = Model.Error(field.Name, field.Limit);
+                var errorId = error is null ? null : id + "-error";
+                <div class="contact-field">
+                    <label for="@id">@field.Label</label>
+                    @if (field.Type == "textarea")
+                    {
+                        <textarea id="@id" name="@field.Name" rows="5" maxlength="@field.Limit" dir="auto" required
+                                  aria-invalid="@(error is null ? null : "true")" aria-describedby="@errorId">@field.Value</textarea>
+                    }
+                    else
+                    {
+                        <input id="@id" name="@field.Name" type="@field.Type" value="@field.Value"
+                               autocomplete="@field.Autocomplete" maxlength="@field.Limit"
+                               dir="@(field.Type is "email" or "tel" ? "ltr" : "auto")" required="@field.Required"
+                               aria-invalid="@(error is null ? null : "true")" aria-describedby="@errorId">
+                    }
+                    @if (error is not null)
+                    {
+                        <span id="@errorId" class="contact-error">@error</span>
+                    }
+                </div>
+            }
+            @if (Model.Challenge.Local)
+            {
+                var answerId = Model.Prefix + "-code";
+                var audioLabel = Model.Prefix + "-audio";
+                <fieldset class="contact-captcha">
+                    <legend>@Model.Local("تأیید امنیتی", "Security check")</legend>
+                    @if (Model.Challenge.Id is { } challenge)
+                    {
+                        var url = $"/{Model.Culture}/contact/challenge/{challenge}";
+                        <input type="hidden" name="CaptchaId" value="@challenge">
+                        <img src="@($"{url}/image")" width="228" height="70" loading="lazy"
+                             alt="@Model.Local("تصویر کد امنیتی شش‌کاراکتری", "Image of the six-character security code")">
+                        <div class="contact-captcha-audio" role="group" aria-labelledby="@audioLabel">
+                            <span id="@audioLabel">@Model.Local("شنیدن کد امنیتی به انگلیسی", "Listen to the security code")</span>
+                            <audio controls preload="none" src="@($"{url}/audio")" aria-labelledby="@audioLabel"></audio>
+                        </div>
+                        <div class="contact-field">
+                            <label for="@answerId">@Model.Local("کد شش‌کاراکتری را وارد کنید.", "Enter the six-character code.")</label>
+                            <input id="@answerId" name="CaptchaAnswer" dir="ltr" spellcheck="false"
+                                   autocomplete="off" minlength="6" maxlength="6" required>
+                        </div>
+                    }
+                    <button class="contact-secondary" type="submit" name="Intent" value="refresh" formnovalidate>
+                        @Model.Local("دریافت کد تازه", "Get a new code")
+                    </button>
+                </fieldset>
+            }
+            else
+            {
+                <div class="contact-google" data-contact-google="@Model.Challenge.SiteKey"
+                     data-google-error="@Model.Local("بارگیری تأیید امنیتی انجام نشد.", "The security check could not load.")"
+                     data-google-expired="@Model.Local("زمان تأیید امنیتی تمام شد. دوباره تلاش کنید.", "The security check expired. Try again.")">
+                    <div data-google-widget></div>
+                    <p class="contact-error" role="status" data-google-status></p>
+                    <button class="contact-secondary" type="button" data-google-retry hidden>
+                        @Model.Local("تلاش مجدد", "Try again")
+                    </button>
+                    <noscript><p>@Model.Local("برای استفاده از تأیید Google، جاوااسکریپت را فعال کنید.",
+                        "Enable JavaScript to complete Google verification.")</p></noscript>
+                </div>
+            }
+            <div class="contact-actions">
+                <button class="contact-primary" type="submit">@Model.Local("ارسال پیام", "Send message")</button>
+                <span data-contact-status role="status"></span>
+            </div>
+        </form>
+    }
+</div>

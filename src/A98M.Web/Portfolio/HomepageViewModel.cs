@@ -2,8 +2,9 @@ namespace A98M.Web.Portfolio;
 
 using System.Globalization;
 using A98M.Application.Portfolio;
+using A98M.Web.Contact;
 
-public sealed record HomepageViewModel(HomepageResult Home, IReadOnlyDictionary<Guid, long> ArticleViews)
+public sealed record HomepageViewModel(HomepageResult Home, IReadOnlyDictionary<Guid, long> ArticleViews, ContactForm Contact)
 {
     public bool Persian => Home.Culture == "fa";
     public string Local(string fa, string en) => Persian ? fa : en;

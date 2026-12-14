@@ -31,8 +31,8 @@
 - [x] **AC-022** Project detail تک‌ستونه، cover/role/tech/Markdown/optional demo/github و فقط Back to Projects در انتها؛ no related/gallery.
 - [x] **AC-023** Resume با PDF اصلی از نظر dark teal/purple rail/diamond portrait/hierarchy تطبیق دارد؛ HTML selectable و موبایل usable.
 - [x] **AC-024** پیوندهای دانلود و چاپ فارسی به `/Resume/persian.pdf` و `/Resume/persian-print.pdf` و پیوندهای انگلیسی به `/Resume/english.pdf` و `/Resume/english-print.pdf` منتهی می‌شوند.
-- [ ] **AC-025** Contact required fields و optional phone، validation server، CAPTCHA در دسترس، rate limit، success replace form و خطا حفظ مقدار کار کند؛ هیچ ایمیلی ارسال نشود.
-- [ ] **AC-026** Homepage CTA فرم را زیر CTA باز می‌کند، نه modal یا navigation؛ success state مطابق Contact.
+- [x] **AC-025** Contact required fields و optional phone، validation server، CAPTCHA در دسترس، rate limit، success replace form و خطا حفظ مقدار کار کند؛ هیچ ایمیلی ارسال نشود.
+- [x] **AC-026** Homepage CTA فرم را زیر CTA باز می‌کند، نه modal یا navigation؛ success state مطابق Contact.
 - [ ] **AC-027** Empty State هنگام نبود Search results آیکون/پیام/پاک‌کردن فیلتر؛ Breadcrumb در صفحات داخلی.
 - [ ] **AC-028** Back to Top پس از ~۵۰۰px پدیدار شود، در reduced motion حرکت ناگهانی/بدون انیمیشن مناسب داشته باشد.
 
@@ -44,7 +44,7 @@
 - [ ] **AC-033** Upload image preview + alt validation + WebP responsive variants؛ فایل قبلی فقط بعد از commit حذف شود؛ no Media Library/Crop.
 - [ ] **AC-034** مقالهٔ دستی با تاریخ خالی فوراً منتشر شود. مقالهٔ زمان‌دار تا موعد از صفحهٔ عمومی و sitemap خارج باشد و در موعد خودکار نمایش داده شود. تاریخ گذشته رد شود، تاریخ اولین انتشار پس از موعد قابل ویرایش نباشد و تصویر شاخص با Alt برای انتشار الزامی باشد. Draftهای n8n همچنان به تأیید مدیر و تکمیل اطلاعات نیاز دارند.
 - [ ] **AC-035** Article SEO advanced و Static SEO per locale در admin مربوط؛ Settings عمومی فقط ۴ URL/contact value.
-- [ ] **AC-036** Contact messages list read/unread/search(name/email/subject)/newest/page/detail/delete و بدون reply/export/bulk.
+- [x] **AC-036** Contact messages list read/unread/search(name/email/subject)/newest/page/detail/delete و بدون reply/export/bulk.
 - [ ] **AC-037** Project manual sort per locale و انتخاب ۳ Featured مستقل؛ Case Study Save=Published.
 - [x] **AC-038** پس از تغییر پیاپی Slug، هر URL قدیمی مستقیماً با 301 به URL نهایی می‌رود. پس از حذف، URL فعلی و آدرس‌های قدیمی 410 می‌دهند و از Sitemap و آرشیو حذف می‌شوند.
 - [ ] **AC-039** Published articles must have exact one Category؛ Tag count unrestricted؛ category/tag archives localized.
@@ -58,7 +58,7 @@
 
 ## SEO, ops, quality
 - [ ] **AC-045** Sitemap و robots صحیح، Article و BreadcrumbList structured data، index/noindex و canonical per locale؛ no fake hreflang.
-- [ ] **AC-046** 404/410/500 Terminal pages با HTTP status واقعی و بدون افشای جزئیات خطا.
+- [x] **AC-046** 404/410/500 Terminal pages با HTTP status واقعی و بدون افشای جزئیات خطا.
 - [ ] **AC-047** IMemoryCache داده public را مستقل هر زبان/cache query نگه دارد؛ save مرتبط invalidate؛ پیام/Identity و viewCount عمومی cached نادرست نشوند.
 - [ ] **AC-048** Logs روزانه با retention ۳۰ روز و بدون secrets/PII؛ backup هفتگی ۴ نسخه و restore tested.
 - [ ] **AC-049** روی Windows Plesk واقعی .NET 10، IIS, SQL, upload, HTTPS, cookie keys و migration smoke verified شود؛ دسترسی RDP فرض نشود.

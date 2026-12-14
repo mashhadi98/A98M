@@ -123,7 +123,13 @@ public sealed partial class WebFoundationTests
                 ALTER TABLE portfolio.Media ADD CONSTRAINT CK_TestRejectPortrait CHECK (Caption <> N'Test rollback');
                 """);
             using (var failed = await PostAsync(manager, faPath, PortraitFields(replaceForm, replacement.Id, "New portrait", "Test rollback")))
+            {
                 Assert.Equal(HttpStatusCode.InternalServerError, failed.StatusCode);
+                var failureHtml = WebUtility.HtmlDecode(await failed.Content.ReadAsStringAsync());
+                Assert.Contains("خطایی رخ داد", failureHtml);
+                Assert.Contains("error-terminal", failureHtml);
+                Assert.DoesNotContain("CK_TestRejectPortrait", failureHtml);
+            }
             Assert.Same(firstHome, await ReadHomepageAsync(site, "fa"));
             await AssertStatusAsync(visitor, originalUrl, HttpStatusCode.OK);
             await AssertStatusAsync(visitor, replacementUrl, HttpStatusCode.NotFound);

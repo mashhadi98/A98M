@@ -1,0 +1,10 @@
+@model A98M.Domain.Contact.ContactMessage
+@{
+    ViewData["Title"] = "Delete contact message";
+}
+<h1>Delete contact message?</h1>
+<p dir="auto">@Model.Subject</p>
+<form method="post" asp-action="Delete" asp-route-id="@Model.Id" class="d-flex flex-wrap gap-2">
+    <button class="btn btn-danger" type="submit">Delete message</button>
+    <a class="btn btn-secondary" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+</form>

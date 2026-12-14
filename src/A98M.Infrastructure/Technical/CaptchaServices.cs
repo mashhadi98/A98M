@@ -10,8 +10,13 @@ namespace A98M.Infrastructure.Technical;
 
 public sealed class RecaptchaOptions
 {
+    public string? SiteKey { get; init; }
     public string? Secret { get; init; }
     public string? ExpectedHostName { get; init; }
+    public bool ForceLocal { get; init; }
+    public bool CanVerify => !string.IsNullOrWhiteSpace(Secret) &&
+                             Uri.CheckHostName(ExpectedHostName) == UriHostNameType.Dns;
+    public bool UseGoogle => !ForceLocal && CanVerify && !string.IsNullOrWhiteSpace(SiteKey);
 }
 
 internal sealed class GoogleCaptchaVerifier(HttpClient client, IOptions<RecaptchaOptions> options) : ICaptchaVerifier
@@ -19,7 +24,7 @@ internal sealed class GoogleCaptchaVerifier(HttpClient client, IOptions<Recaptch
     public async Task<CaptchaVerification> VerifyAsync(string responseToken, CancellationToken cancellationToken)
     {
         var settings = options.Value;
-        if (string.IsNullOrWhiteSpace(settings.Secret))
+        if (!settings.CanVerify)
             return CaptchaVerification.Unavailable;
 
         if (string.IsNullOrWhiteSpace(responseToken) || responseToken.Length > 4096)
@@ -29,11 +34,13 @@ internal sealed class GoogleCaptchaVerifier(HttpClient client, IOptions<Recaptch
         {
             using var body = new FormUrlEncodedContent(new Dictionary<string, string>
             {
-                ["secret"] = settings.Secret,
+                ["secret"] = settings.Secret!,
                 ["response"] = responseToken
             });
-            using var response = await client.PostAsync("https://www.google.com/recaptcha/api/siteverify", body,
+            using var response = await client.PostAsync("https://www.recaptcha.net/recaptcha/api/siteverify", body,
                 cancellationToken);
+            if ((int)response.StatusCode == 400)
+                return CaptchaVerification.Invalid;
             if (!response.IsSuccessStatusCode)
                 return CaptchaVerification.Unavailable;
 
@@ -51,7 +58,7 @@ internal sealed class GoogleCaptchaVerifier(HttpClient client, IOptions<Recaptch
         {
             return CaptchaVerification.Unavailable;
         }
-        catch (Exception exception) when (exception is HttpRequestException or JsonException or IOException)
+        catch (Exception exception) when (exception is HttpRequestException or JsonException or IOException or NotSupportedException)
         {
             return CaptchaVerification.Unavailable;
         }
@@ -65,12 +72,12 @@ internal sealed class GoogleCaptchaVerifier(HttpClient client, IOptions<Recaptch
 
 internal sealed class LocalCaptcha(TimeProvider timeProvider) : ILocalCaptcha
 {
-    private const string Alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    internal const string Alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
     private const int Capacity = 4096;
     private readonly object _gate = new();
-    private readonly Dictionary<string, (string Answer, DateTimeOffset Expires)> _challenges = [];
+    private readonly Dictionary<string, (string Answer, string Scope, DateTimeOffset Expires)> _challenges = [];
 
-    public LocalCaptchaChallenge Create()
+    public LocalCaptchaChallenge Create(string scope = "")
     {
         var code = RandomNumberGenerator.GetString(Alphabet, 6);
         var challenge = new LocalCaptchaChallenge(Convert.ToHexString(RandomNumberGenerator.GetBytes(24)), code);
@@ -86,20 +93,30 @@ internal sealed class LocalCaptcha(TimeProvider timeProvider) : ILocalCaptcha
                     _challenges.Remove(_challenges.MinBy(item => item.Value.Expires).Key);
             }
 
-            _challenges.Add(challenge.Id, (code, now.AddMinutes(3)));
+            _challenges.Add(challenge.Id, (code, scope, now.AddMinutes(3)));
         }
 
         return challenge;
     }
 
-    public bool TryVerify(string challengeId, string answer)
+    public string? GetDisplayCode(string challengeId, string scope)
     {
         lock (_gate)
         {
-            if (!_challenges.Remove(challengeId, out var challenge) || challenge.Expires <= timeProvider.GetUtcNow())
-                return false;
+            return _challenges.TryGetValue(challengeId, out var entry) && entry.Scope == scope &&
+                   entry.Expires > timeProvider.GetUtcNow() ? entry.Answer : null;
+        }
+    }
 
-            return answer.Length == 6 && CryptographicOperations.FixedTimeEquals(
+    public bool TryVerify(string challengeId, string answer, string scope = "")
+    {
+        lock (_gate)
+        {
+            if (!_challenges.TryGetValue(challengeId, out var challenge) || challenge.Scope != scope)
+                return false;
+            _challenges.Remove(challengeId);
+
+            return challenge.Expires > timeProvider.GetUtcNow() && answer.Length == 6 && CryptographicOperations.FixedTimeEquals(
                 Encoding.UTF8.GetBytes(challenge.Answer), Encoding.UTF8.GetBytes(answer.ToUpperInvariant()));
         }
     }

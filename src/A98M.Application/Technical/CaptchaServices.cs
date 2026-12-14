@@ -14,10 +14,17 @@ public interface ICaptchaVerifier
 
 public interface ILocalCaptcha
 {
-    LocalCaptchaChallenge Create();
-    bool TryVerify(string challengeId, string answer);
+    LocalCaptchaChallenge Create(string scope = "");
+    string? GetDisplayCode(string challengeId, string scope);
+    bool TryVerify(string challengeId, string answer, string scope = "");
 }
 
-// DisplayCode is for server-side rendering of the challenge. Never send it as a form value.
+public interface ICaptchaMedia
+{
+    byte[] Image(string code);
+    byte[] Audio(string code);
+}
+
+// DisplayCode stays on the server and is rendered as image or audio for the browser.
 public sealed record LocalCaptchaChallenge(string Id, string DisplayCode);
 

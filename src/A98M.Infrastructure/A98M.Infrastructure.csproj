@@ -7,5 +7,6 @@
     <PackageReference Include="SkiaSharp" Version="4.159.0" />
     <PackageReference Include="Markdig" Version="1.6.0" />
     <PackageReference Include="HtmlSanitizer" Version="11.0.88" />
+    <EmbeddedResource Include="Technical/CaptchaSpeech.gz" LogicalName="CaptchaSpeech.gz" />
   </ItemGroup>
 </Project>

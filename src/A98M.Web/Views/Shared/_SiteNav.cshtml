@@ -11,4 +11,4 @@
 <a href="@PortfolioRoutes.Page(Model)">@(fa ? "پروژه‌ها" : "Projects")</a>
 <a href="@ExperienceRoutes.Resume(Model)">@(fa ? "رزومه" : "Résumé")</a>
 <a href="@(home + "#about")">@(fa ? "دربارهٔ من" : "About")</a>
-<a href="@(home + "#contact")">@(fa ? "تماس" : "Contact")</a>
+<a href="@(home + "/contact")" aria-current="@(path == home + "/contact" ? "page" : null)">@(fa ? "تماس" : "Contact")</a>

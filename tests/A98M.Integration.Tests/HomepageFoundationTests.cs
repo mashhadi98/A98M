@@ -173,7 +173,8 @@ public sealed partial class WebFoundationTests
             AssertHomepageSections(enHtml, "en", "ltr");
             Assert.Contains("/fa/resume#" + ExperienceRoutes.Anchor(recent.Id), faHtml);
             Assert.Contains("هنوز خدماتی ثبت نشده است.", faHtml);
-            Assert.Contains("The contact form is currently unavailable.", enHtml);
+            Assert.Contains("data-contact-form", enHtml);
+            Assert.Contains("action=\"/en/contact\"", enHtml);
             var footer = enHtml[enHtml.IndexOf("<footer", StringComparison.Ordinal)..];
             Assert.Contains("href=\"https://example.test/profile\"", footer);
             Assert.DoesNotContain("LinkedIn", footer);

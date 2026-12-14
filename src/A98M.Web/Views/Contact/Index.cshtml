@@ -1,0 +1,37 @@
+@using A98M.Web.Contact
+@model ContactPage
+@{
+    var form = Model.Form;
+    var title = form.Local("تماس", "Contact");
+    ViewData["Title"] = title;
+    ViewData["TranslationPath"] = form.Local("/en/contact", "/fa/contact");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/contact.css" asp-append-version="true">
+}
+@section Scripts {
+    <script src="~/js/contact.js" asp-append-version="true" defer></script>
+}
+<div class="site-container contact-page">
+    <nav class="contact-breadcrumb" aria-label="@form.Local("مسیر صفحه", "Breadcrumb")">
+        <a href="/@form.Culture">@form.Local("خانه", "Home")</a>
+        <span aria-current="page">@title</span>
+    </nav>
+    <div class="contact-grid">
+        <section>
+            <h1>@title</h1>
+            <p>@form.Local("برای گفت‌وگو دربارهٔ همکاری یا پروژه، پیام خود را بفرستید.",
+                           "Send a message to discuss a project or collaboration.")</p>
+            @if (Model.Links.Count > 0)
+            {
+                <ul class="contact-links">
+                    @foreach (var link in Model.Links)
+                    {
+                        <li><a href="@link.Url"><partial name="_SiteIcon" model="link.Icon" /> @link.Label</a></li>
+                    }
+                </ul>
+            }
+        </section>
+        <partial name="_ContactForm" model="form" />
+    </div>
+</div>

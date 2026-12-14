@@ -1,0 +1,61 @@
+@model A98M.Application.Contact.ContactInbox
+@{
+    ViewData["Title"] = "Contact messages";
+}
+<h1>Contact messages</h1>
+<form method="get" class="card card-body mb-3">
+    <div class="row g-2">
+        <div class="col-md">
+            <label for="contact-q" class="form-label">Search by name, email or subject</label>
+            <input id="contact-q" name="q" value="@Model.Search" maxlength="254" class="form-control">
+        </div>
+        <div class="col-md">
+            <label for="contact-read" class="form-label">Status</label>
+            <select id="contact-read" name="isRead" class="form-select">
+                <option value="">All messages</option>
+                <option value="false" selected="@(Model.IsRead == false)">Unread</option>
+                <option value="true" selected="@(Model.IsRead == true)">Read</option>
+            </select>
+        </div>
+        <div class="col-md-auto align-self-end"><button class="btn btn-outline-primary">Filter</button></div>
+    </div>
+</form>
+@if (Model.Items.Count == 0)
+{
+    <p>No messages match this view.</p>
+}
+else
+{
+    <div class="card table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Subject</th><th>Name</th><th>Email</th><th>Language</th><th>Status</th><th>Received (UTC)</th></tr></thead>
+            <tbody>
+            @foreach (var entry in Model.Items)
+            {
+                <tr>
+                    <td dir="auto"><a asp-action="Details" asp-route-id="@entry.Id">@entry.Subject</a></td>
+                    <td dir="auto">@entry.FullName</td>
+                    <td class="text-break">@entry.Email</td>
+                    <td>@entry.Language</td>
+                    <td>@(entry.IsRead ? "Read" : "Unread")</td>
+                    <td><time datetime="@entry.CreatedAtUtc.ToString("O")">@entry.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</time></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Message pages" class="d-flex gap-3">
+        @if (Model.Page > 1)
+        {
+            <a asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-q="@Model.Search" asp-route-isRead="@Model.IsRead">Previous</a>
+        }
+        <span aria-current="page">Page @Model.Page of @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-q="@Model.Search" asp-route-isRead="@Model.IsRead">Next</a>
+        }
+    </nav>
+}

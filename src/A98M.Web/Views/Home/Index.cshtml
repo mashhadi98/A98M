@@ -16,9 +16,11 @@
 @section Styles {
     <link rel="stylesheet" href="~/public-assets/jetbrains-mono.css" asp-append-version="true">
     <link rel="stylesheet" href="~/css/homepage.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/contact.css" asp-append-version="true">
 }
 @section Scripts {
     <script src="~/js/homepage.js" asp-append-version="true" defer></script>
+    <script src="~/js/contact.js" asp-append-version="true" defer></script>
 }
 
 <section class="home-hero" id="hero" aria-labelledby="hero-heading">
@@ -207,7 +209,10 @@
     <div class="site-container">
         <div class="home-contact">
             <partial name="_SectionHeading" model='new HomepageHeading("contact-heading", home.ContactCta.Title ?? Model.Local("تماس", "Contact"), home.ContactCta.Description)' />
-            <partial name="_EmptyState" model='new HomepageEmptyState(Model.Local("فرم تماس هنوز در دسترس نیست.", "The contact form is currently unavailable."))' />
+            <details class="home-contact-form" open="@Model.Contact.Submitted">
+                <summary>@(home.ContactCta.ButtonLabel ?? Model.Local("باز کردن فرم تماس", "Open contact form"))</summary>
+                <partial name="_ContactForm" model="Model.Contact" />
+            </details>
         </div>
     </div>
 </section>

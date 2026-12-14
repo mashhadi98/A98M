@@ -14,6 +14,7 @@ $env:ASPNETCORE_ENVIRONMENT = 'Development'
 dotnet tool run dotnet-ef database update --project src/A98M.Infrastructure --startup-project src/A98M.Web --context IdentityContext
 dotnet tool run dotnet-ef database update --project src/A98M.Infrastructure --startup-project src/A98M.Web --context BlogContext
 dotnet tool run dotnet-ef database update --project src/A98M.Infrastructure --startup-project src/A98M.Web --context PortfolioContext
+dotnet tool run dotnet-ef database update --project src/A98M.Infrastructure --startup-project src/A98M.Web --context ContactContext
 dotnet run --project src/A98M.Web
 ```
 
@@ -24,7 +25,7 @@ dotnet run --project src/A98M.Web
 - `/fa/projects` و `/en/projects` فهرست عمومی پروژه‌ها هستند. از `/Admin/Projects` می‌توان پروژه‌ها، ترتیب نمایش، انتخاب پروژه‌های شاخص و SEO فهرست را مدیریت کرد.
 - سوابق شغلی از `/Admin/Experiences` مدیریت می‌شوند. صفحهٔ اصلی دو سابقهٔ اخیر هر زبان را نشان می‌دهد و `/fa/resume` و `/en/resume` همهٔ سوابق همان زبان را با لینک مستقیم به هر سابقه نمایش می‌دهند.
 - `/health/live` وضعیت اجرای برنامه را برمی‌گرداند. `/Admin/Health/Ready` با نشست مدیر اتصال SQL و Migration را بررسی می‌کند.
-- فوتر لینک‌ها را از `ContactSettings:GithubUrl`، `ContactSettings:LinkedInUrl`، `ContactSettings:TelegramUrl` و `ContactSettings:Email` می‌خواند و موارد خالی را نمایش نمی‌دهد. فرم فعال تماس در C04 تحویل می‌شود.
+- صفحهٔ تماس و فوتر لینک‌ها را از `ContactSettings:GithubUrl`، `ContactSettings:LinkedInUrl`، `ContactSettings:TelegramUrl` و `ContactSettings:Email` می‌خوانند و موارد خالی را نشان نمی‌دهند.
 
 ### Seed ماژول‌ها و ایجاد اولین مدیر
 
@@ -71,6 +72,13 @@ Remove-Variable adminName, adminSecret, adminPlain
 - دستور `--seed` سوابق مستند موجود در PDFها را برای هر زبان اضافه می‌کند. رکورد هم‌نام را با همان شناسه نگه می‌دارد و پایان سابقهٔ یکتای ویرا امید را مطابق تأیید مالک به «اکنون» برمی‌گرداند. سوابق از پنل `/Admin/Experiences` قابل ویرایش‌اند.
 - چهار PDF عمومی را در Plesk داخل `wwwroot/Resume` قرار دهید. نام‌های فعلی `persian.pdf`، `persian-print.pdf`، `english.pdf` و `english-print.pdf` هستند. مسیرها از تنظیمات `Resume:Persian` و `Resume:English` خوانده می‌شوند و فایل‌های این پوشه هنگام درخواست خوانده می‌شوند.
 
+## فرم تماس
+
+- `/fa/contact` و `/en/contact` و فرم داخل صفحهٔ اصلی از یک مسیر ارسال استفاده می‌کنند. محدودیت مشترک ۵ درخواست در دقیقه برای هر IP اعمال می‌شود. از نشانی اتصال که ASP.NET Core می‌بیند استفاده می‌شود و IP در پیام ذخیره نمی‌شود.
+- پیام‌های تأییدشده در `contact.ContactMessages` ذخیره می‌شوند. مدیر در `/Admin/ContactMessages` می‌تواند پیام‌ها را جست‌وجو، مشاهده، خوانده یا خوانده‌نشده کند و حذف کند.
+- برای reCAPTCHA v2 Checkbox روی Plesk، `Recaptcha__SiteKey`، `Recaptcha__Secret` و `Recaptcha__ExpectedHostName` را در تنظیمات محیط وارد کنید. مرورگر و سرور از `www.recaptcha.net` استفاده می‌کنند. بدون تنظیمات کامل یا در صورت اختلال تأیید سرویس، چالش محلی فعال است. اگر اختلال فقط در شبکهٔ مخاطب رخ می‌دهد، مسئول استقرار می‌تواند با `Recaptcha__ForceLocal=true` و راه‌اندازی دوبارهٔ برنامه موقتاً چالش محلی را فعال کند.
+- بعد از استقرار، reCAPTCHA را با کلیدهای همان دامنه و از شبکهٔ مخاطب بررسی کنید. در IIS/Plesk رفتار خطاهای سفارشی باید بدنه و کد پاسخ برنامه را عبور دهد (`existingResponse=PassThrough`).
+
 ## تست و انتشار
 
 ```powershell
@@ -89,13 +97,14 @@ $env:ASPNETCORE_ENVIRONMENT = 'Development'
 dotnet tool run dotnet-ef migrations script --idempotent --project src/A98M.Infrastructure --startup-project src/A98M.Web --context IdentityContext --output artifacts/identity.sql
 dotnet tool run dotnet-ef migrations script --idempotent --project src/A98M.Infrastructure --startup-project src/A98M.Web --context BlogContext --output artifacts/blog.sql
 dotnet tool run dotnet-ef migrations script --idempotent --project src/A98M.Infrastructure --startup-project src/A98M.Web --context PortfolioContext --output artifacts/portfolio.sql
+dotnet tool run dotnet-ef migrations script --idempotent --project src/A98M.Infrastructure --startup-project src/A98M.Web --context ContactContext --output artifacts/contact.sql
 ```
 
 ۳. فایل‌های انتشار را با Plesk در مسیر برنامه قرار دهید. از طریق تنظیمات امن محیط یا با کمک ارائه‌دهندهٔ هاست، `ConnectionStrings__A98M` را برای SQL و `Storage__RootPath` را برای یک مسیر مطلق خارج از پوشهٔ انتشار تنظیم کنید. به حساب App Pool برای این مسیر مجوز نوشتن بدهید. این پوشه شامل فایل‌ها، لاگ و کلیدهای Cookie است. کلیدها با DPAPI همان ماشین محافظت می‌شوند. اتصال Production باید گواهی SQL معتبر را بررسی کند. یک فرایند worker برای برنامه تنظیم کنید.
 
 ۴. مدیر را با تنظیم یک‌باره ایجاد کنید. ریدایرکت ریشه، دو مسیر زبان، ورود، هر دو endpoint سلامت و باقی‌ماندن نشست بعد از recycle را بررسی کنید. خروجی نسخه قبلی، پشتیبان SQL و پوشهٔ داده را برای بازیابی نگه دارید. برای تنظیم‌کردن زیرساخت روی Plesk به RDP نیازی فرض نشده است.
 
-کلید API اختیاری از `Integrations__N8n__ApiKey` و کلید reCAPTCHA از `Recaptcha__Secret` تأمین می‌شود. هنگام تنظیم reCAPTCHA، `Recaptcha__ExpectedHostName` نیز تنظیم شود. endpointهای محصول هنگام پیاده‌سازی ماژول مربوط اضافه می‌شوند. برای مسیر JSON بعدی، سیاست احراز هویت را متناسب با مصرف‌کننده تعیین کنید و برای عملیات مبتنی بر Cookie حفاظت CSRF را اعمال کنید.
+کلید API اختیاری n8n از `Integrations__N8n__ApiKey` تأمین می‌شود. برای مسیرهای JSON، سیاست احراز هویت را متناسب با مصرف‌کننده تعیین کنید و برای عملیات مبتنی بر Cookie حفاظت CSRF را اعمال کنید.
 
 مستندات محصول در [docs](docs/README.md) قرار دارند.
 

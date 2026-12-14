@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using A98M.Infrastructure.Accounts;
+using A98M.Web.Contact;
 using A98M.Web.Portfolio;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
@@ -32,6 +33,11 @@ internal static class WebServices
         });
         services.Configure<RouteOptions>(options => options.ConstraintMap.Add("siteCulture", typeof(SiteCultureRoute)));
         services.Configure<ResumeOptions>(builder.Configuration.GetSection("Resume"));
+        services.AddMemoryCache();
+        services.AddScoped<ContactCaptcha>();
+        services.AddScoped<ContactForms>();
+        services.AddScoped<HomepageModels>();
+        services.AddSingleton(PartitionedRateLimiter.Create<HttpContext, string>(context => PerClient(context, 5)));
 
         var protection = services.AddDataProtection().SetApplicationName("A98M.Web");
         if (OperatingSystem.IsWindows())
@@ -67,6 +73,8 @@ internal static class WebServices
 
         services.AddAntiforgery(options =>
         {
+            options.Cookie.Name = ContactCaptcha.CookieName;
+            options.Cookie.Path = "/";
             options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
             options.Cookie.HttpOnly = true;
         });
@@ -78,13 +86,12 @@ internal static class WebServices
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            options.AddPolicy("contact", context => PerClient(context, 5));
             options.AddPolicy("integration", context => PerClient(context, 60));
         });
     }
 
     private static RateLimitPartition<string> PerClient(HttpContext context, int permitLimit) =>
-        RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.MapToIPv6().ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = permitLimit,

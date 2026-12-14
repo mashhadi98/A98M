@@ -1,0 +1,31 @@
+@model A98M.Domain.Contact.ContactMessage
+@{
+    ViewData["Title"] = "Contact message";
+}
+<h1 dir="auto">@Model.Subject</h1>
+<dl>
+    <dt>Name</dt><dd dir="auto">@Model.FullName</dd>
+    <dt>Email</dt><dd class="text-break">@Model.Email</dd>
+    @if (Model.Phone is not null)
+    {
+        <dt>Phone</dt><dd>@Model.Phone</dd>
+    }
+    <dt>Language</dt><dd>@Model.Language</dd>
+    <dt>Status</dt><dd>@(Model.IsRead ? "Read" : "Unread")</dd>
+    <dt>Received (UTC)</dt><dd><time datetime="@Model.CreatedAtUtc.ToString("O")">@Model.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</time></dd>
+</dl>
+<h2>Message</h2>
+<div dir="auto" class="card card-body text-break mb-3">
+    @foreach (var line in Model.Message.ReplaceLineEndings("\n").Split('\n'))
+    {
+        @line<br>
+    }
+</div>
+<div class="d-flex flex-wrap gap-2">
+    <form method="post" asp-action="SetRead" asp-route-id="@Model.Id">
+        <input type="hidden" name="isRead" value="@(Model.IsRead ? "false" : "true")">
+        <button class="btn btn-outline-primary">@(Model.IsRead ? "Mark unread" : "Mark read")</button>
+    </form>
+    <a class="btn btn-outline-danger" asp-action="ConfirmDelete" asp-route-id="@Model.Id">Delete</a>
+    <a class="btn btn-link" asp-action="Index">Back to contact messages</a>
+</div>

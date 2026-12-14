@@ -188,6 +188,7 @@ public sealed partial class WebFoundationTests
             {
                 using var gone = await visitor.GetAsync(url);
                 Assert.Equal(HttpStatusCode.Gone, gone.StatusCode);
+                Assert.Contains("Page removed", await gone.Content.ReadAsStringAsync());
                 Assert.DoesNotContain(url, sitemapAfterDelete);
                 Assert.DoesNotContain(url, archiveAfterDelete);
             }

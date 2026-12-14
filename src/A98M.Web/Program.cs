@@ -1,6 +1,7 @@
 using A98M.Infrastructure;
 using A98M.Infrastructure.Accounts;
 using A98M.Infrastructure.Blog;
+using A98M.Infrastructure.Contact;
 using A98M.Infrastructure.Portfolio;
 using A98M.Infrastructure.Seeding;
 using A98M.Web.Blog;
@@ -14,6 +15,7 @@ builder.Services.AddSingleton(services => AppStorage.Create(services.GetRequired
 builder.Logging.AddSiteLogging();
 builder.Services.AddA98MAccounts(builder.Configuration);
 builder.Services.AddA98MBlog();
+builder.Services.AddA98MContact();
 builder.Services.AddA98MPortfolio();
 builder.Services.AddScoped<BlogBodyRenderer>();
 builder.Services.AddA98MTechnicalServices(builder.Configuration, services => services.GetRequiredService<AppStorage>().Files);

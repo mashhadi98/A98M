@@ -36,7 +36,7 @@
 - [ ] **T-AD-15** Resume online طبق PDF و متن قابل انتخاب؛ فایل‌های PDF با مسیر ثابت **صرفاً Plesk** تعویض می‌شوند، نه Admin.
 
 ## Contact/Settings/SEO
-- [ ] **T-AD-16** Contact Messages: unread/read filter، search name/email/subject، newest، pagination، detail، mark read/unread، delete؛ no bulk/export/reply/email.
+- [x] **T-AD-16** Contact Messages: unread/read filter، search name/email/subject، newest، pagination، detail، mark read/unread، delete؛ no bulk/export/reply/email.
 - [ ] **T-AD-17** Settings فقط Github URL, LinkedIn URL, Telegram URL, Email؛ خالی = پنهان‌سازی خودکار در Footer/Contact/EN Hero CTA؛ تنظیمات مشترک زبان‌ها.
 - [ ] **T-AD-18** SEO صفحات ثابت در بخش مدیریت همان صفحه/محتوا، نه Settings: title/meta/OG per language؛ canonical خودکار؛ Blog landing/Projects/Contact/Resume/Home.
 - [ ] **T-AD-19** Password management/recovery کنترل‌شده، admin logout, authorization, anti-forgery and upload access.
