@@ -1,12 +1,14 @@
 @using A98M.Application.Blog
 @using A98M.Domain.Blog
-@using A98M.Web.Blog
+@using A98M.Web.Portfolio
 @using Microsoft.AspNetCore.WebUtilities
-@model BlogArchiveModel
+@model A98M.Web.Blog.BlogArchiveModel
 @{
     var request = Model.Query;
     var page = Model.Page;
     var isFa = request.Culture == "fa";
+    string Local(string fa, string en) => isFa ? fa : en;
+    var blog = BlogRoutes.Page(request.Culture);
     var basePath = BlogRoutes.Page(request.Culture, request.Kind, request.Slug);
     var last = (int)Math.Ceiling(page.Total / 12d);
     string PageUrl(int number) => QueryHelpers.AddQueryString(basePath, new Dictionary<string, string?>
@@ -15,120 +17,67 @@
         ["sort"] = request.Sort != "newest" ? request.Sort : null, ["page"] = number > 1 ? number.ToString() : null
     });
 }
-<nav class="blog-breadcrumb" aria-label="@(isFa ? "مسیر صفحه" : "Breadcrumb")">
-    <a href="/@request.Culture">@(isFa ? "خانه" : "Home")</a>
-    @if (request.Kind != BlogKind.Landing)
-    {
-        <a href="@BlogRoutes.Page(request.Culture)">@(isFa ? "بلاگ" : "Blog")</a>
-    }
-    <span aria-current="page">@(page.Heading)</span>
-</nav>
-<h1>@(page.Heading)</h1>
-<form class="blog-filters" method="get" action="@basePath">
-    <label>
-        @(isFa ? "جست‌وجو" : "Search")
-        <input type="search" name="q" value="@request.Search" maxlength="120">
-    </label>
-    @if (request.Kind != BlogKind.Category)
-    {
-        <label>
-            @(isFa ? "دسته" : "Category")
-            <select name="category">
-                <option value="">@(isFa ? "همه" : "All")</option>
-                @foreach (var entry in page.Categories ?? [])
-                {
-                    <option value="@entry.Slug" selected="@(request.Category == entry.Slug)">@entry.Name</option>
-                }
+<section class="page-header-band">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="@Local("مسیر صفحه", "Breadcrumb")">
+            <a href="/@request.Culture">@Local("خانه", "Home")</a>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            @if (request.Kind != BlogKind.Landing)
+            {
+                <a href="@blog">@Local("بلاگ", "Blog")</a>
+                <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            }
+            <span aria-current="page">@(page.Heading)</span>
+        </nav>
+        <h1 class="page-title">@(page.Heading)</h1>
+        <p class="page-lead">@Local("مقالات تخصصی درباره معماری نرم‌افزار، بهینه‌سازی سیستم‌ها و تجربه‌های عملی توسعه.", "In-depth articles on backend architecture, database tuning, and production engineering.")</p>
+    </div>
+</section>
+<section class="page-body-section">
+    <div class="container">
+        <form class="filter-toolbar" id="blog-filter-form" method="get" action="@basePath">
+            <input type="search" name="q" id="blog-search-input" class="field-input" value="@request.Search" maxlength="120"
+                   placeholder="@Local("جست‌وجوی مقاله‌ها…", "Search articles…")" aria-label="@Local("جست‌وجو", "Search")">
+            @if (request.Kind != BlogKind.Category)
+            {
+                <select name="category" id="blog-category-select" class="field-select" aria-label="@Local("دسته", "Category")">
+                    <option value="">@Local("همهٔ دسته‌ها", "All Categories")</option>
+                    @foreach (var entry in page.Categories ?? [])
+                    {
+                        <option value="@entry.Slug" selected="@(request.Category == entry.Slug)">@entry.Name</option>
+                    }
+                </select>
+            }
+            @if (request.Kind != BlogKind.Tag)
+            {
+                <select name="tag" id="blog-tag-select" class="field-select" aria-label="@Local("برچسب", "Tag")">
+                    <option value="">@Local("همهٔ برچسب‌ها", "All Tags")</option>
+                    @foreach (var entry in page.Tags ?? [])
+                    {
+                        <option value="@entry.Slug" selected="@(request.Tag == entry.Slug)">@entry.Name</option>
+                    }
+                </select>
+            }
+            <select name="sort" id="blog-sort-select" class="field-select" aria-label="@Local("مرتب‌سازی", "Sort")">
+                <option value="newest" selected="@(request.Sort == "newest")">@Local("جدیدترین", "Newest")</option>
+                <option value="oldest" selected="@(request.Sort == "oldest")">@Local("قدیمی‌ترین", "Oldest")</option>
+                <option value="most-viewed" selected="@(request.Sort == "most-viewed")">@Local("پربازدیدترین", "Most viewed")</option>
             </select>
-        </label>
-    }
-    @if (request.Kind != BlogKind.Tag)
-    {
-        <label>
-            @(isFa ? "برچسب" : "Tag")
-            <select name="tag">
-                <option value="">@(isFa ? "همه" : "All")</option>
-                @foreach (var entry in page.Tags ?? [])
-                {
-                    <option value="@entry.Slug" selected="@(request.Tag == entry.Slug)">@entry.Name</option>
-                }
-            </select>
-        </label>
-    }
-    <label>
-        @(isFa ? "مرتب‌سازی" : "Sort")
-        <select name="sort">
-            <option value="newest" selected="@(request.Sort == "newest")">@(isFa ? "جدیدترین" : "Newest")</option>
-            <option value="oldest" selected="@(request.Sort == "oldest")">@(isFa ? "قدیمی‌ترین" : "Oldest")</option>
-            <option value="most-viewed" selected="@(request.Sort == "most-viewed")">@(isFa ? "پربازدیدترین" : "Most viewed")</option>
-        </select>
-    </label>
-    <button type="submit">@(isFa ? "اعمال" : "Apply")</button>
-</form>
-@if (page.Items!.Count == 0)
-{
-    <div class="blog-empty">
-        <partial name="_SiteIcon" model='@(request.Filtered ? "searchX" : "bookOpen")' />
-        <p>@(isFa ? "مقاله‌ای پیدا نشد." : "No articles found.")</p>
-        @if (request.Filtered)
+            <button type="submit" class="btn btn-tonal" id="blog-apply-filters">@Local("اعمال", "Apply")</button>
+        </form>
+        @if (page.Items!.Count == 0)
         {
-            <a href="@basePath">@(isFa ? "پاک کردن فیلترها" : "Clear filters")</a>
+            <partial name="~/Views/Home/_EmptyState.cshtml" model='new HomepageEmptyState(Local("مقاله‌ای پیدا نشد.", "No articles found."), request.Filtered ? basePath : "/" + request.Culture, request.Filtered ? Local("پاک کردن فیلترها", "Clear Filters") : Local("بازگشت به خانه", "Back to Home"), Icon: "searchX", Description: Local("عبارت جست‌وجو یا فیلترها را تغییر دهید.", "Try changing the search terms or filters."))' />
         }
         else
         {
-            <a href="/@request.Culture">@(isFa ? "بازگشت به خانه" : "Back to home")</a>
-        }
-    </div>
-}
-else
-{
-    <div class="blog-grid">
-        @foreach (var item in page.Items)
-        {
-            <article class="blog-card">
-                @if (item.Cover is { } cover)
+            <div class="grid-3col">
+                @foreach (var card in page.Items)
                 {
-                    <a href="@BlogRoutes.Page(request.Culture, BlogKind.Article, item.Slug)" tabindex="-1" aria-hidden="true">
-                        <partial name="_BlogCover" model="cover" />
-                    </a>
+                    <partial name="_ArticleCard" model='(request.Culture, card, Model.Views.GetValueOrDefault(card.Id).ToString("N0"), false)' />
                 }
-                <div class="blog-card-main">
-                    <a class="blog-kicker" href="@BlogRoutes.Page(request.Culture, BlogKind.Category, item.CategorySlug)">@item.Category</a>
-                    <h2><a href="@BlogRoutes.Page(request.Culture, BlogKind.Article, item.Slug)">@item.Title</a></h2>
-                    <p>@item.Summary</p>
-                    <div class="blog-meta">
-                        <time datetime="@BlogDates.Iso(item.Date)">@BlogDates.Date(item.Date, request.Culture)</time>
-                        <span>@Model.Views.GetValueOrDefault(item.Id) @(isFa ? "بازدید" : "views")</span>
-                    </div>
-                    @if (item.Tags.Count > 0)
-                    {
-                        <div class="blog-tags">
-                            @foreach (var entry in item.Tags.Take(2))
-                            {
-                                <a href="@BlogRoutes.Page(request.Culture, BlogKind.Tag, entry.Slug)">@entry.Name</a>
-                            }
-                        </div>
-                    }
-                </div>
-            </article>
+            </div>
         }
+        <partial name="_Pagination" model="(request.Culture, request.Page, last, (Func<int, string>)PageUrl)" />
     </div>
-}
-@if (last > 1)
-{
-    <nav class="blog-pagination" aria-label="@(isFa ? "صفحه‌بندی" : "Pagination")">
-        @if (request.Page > 1)
-        {
-            <a href="@PageUrl(request.Page - 1)">@(isFa ? "قبلی" : "Previous")</a>
-        }
-        @for (var index = Math.Max(1, request.Page - 2); index <= Math.Min(last, request.Page + 2); index++)
-        {
-            if (index == request.Page) { <span aria-current="page">@index</span> }
-            else { <a href="@PageUrl(index)">@index</a> }
-        }
-        @if (request.Page < last)
-        {
-            <a href="@PageUrl(request.Page + 1)">@(isFa ? "بعدی" : "Next")</a>
-        }
-    </nav>
-}
+</section>

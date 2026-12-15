@@ -25,6 +25,7 @@ public sealed record HomepageViewModel(HomepageResult Home, IReadOnlyDictionary<
 }
 
 public sealed record HomepageHeading(string Id, string Title, string? Description,
-    string? Link = null, string? LinkLabel = null);
+    string? Link = null, string? LinkLabel = null, string? Kicker = null);
 
-public sealed record HomepageEmptyState(string Message, string? Link = null, string? LinkLabel = null);
+public sealed record HomepageEmptyState(string Message, string? Link = null, string? LinkLabel = null,
+    string Icon = "bookOpen", string? Description = null);

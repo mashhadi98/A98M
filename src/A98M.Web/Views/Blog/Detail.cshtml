@@ -4,10 +4,12 @@
 @model BlogDetailModel
 @{
     var article = Model.Article.Article;
-    var isFa = Model.Culture == "fa";
+    var culture = Model.Culture;
+    string Local(string fa, string en) => culture == "fa" ? fa : en;
     var seo = (BlogHead)ViewData["BlogHead"]!;
-    var share = seo.Absolute(BlogRoutes.Page(Model.Culture, BlogKind.Article, article.Slug));
+    var share = seo.Absolute(BlogRoutes.Page(culture, BlogKind.Article, article.Slug));
     var escaped = Uri.EscapeDataString(share);
+    var tocTitle = Local("فهرست مطالب", "In this article");
 }
 @section Scripts {
     <script type="module" src="~/public-assets/blog.js" asp-append-version="true"></script>
@@ -15,91 +17,116 @@
 @section Styles {
     <link rel="stylesheet" href="~/public-assets/blog.css" asp-append-version="true">
 }
-@section HeaderEnd {
-    <div class="blog-progress" aria-hidden="true"><div data-reading-progress></div></div>
+@section ReadingProgress {
+    <div id="reading-progress-bar" class="reading-progress-bar" data-reading-progress role="progressbar"
+         aria-label="@Local("پیشرفت مطالعه", "Reading progress")" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden></div>
 }
-<nav class="blog-breadcrumb" aria-label="@(isFa ? "مسیر صفحه" : "Breadcrumb")">
-    <a href="@BlogRoutes.Page(Model.Culture)">@(isFa ? "بلاگ" : "Blog")</a>
-    <a href="@BlogRoutes.Page(Model.Culture, BlogKind.Category, article.CategorySlug)">@article.Category</a>
-    <span aria-current="page">@article.Title</span>
-</nav>
-<header class="blog-article-header">
-    <h1>@article.Title</h1>
-    <div class="blog-meta">
-        <time datetime="@BlogDates.Iso(article.Date)">@BlogDates.Date(article.Date, Model.Culture)</time>
-        <span>@Model.Body.ReadingMinutes @(isFa ? "دقیقه مطالعه" : "min read")</span>
-        <a href="@BlogRoutes.Page(Model.Culture, BlogKind.Category, article.CategorySlug)">@article.Category</a>
-        <span>@Model.Views @(isFa ? "بازدید" : "views")</span>
-    </div>
-    @if (Model.Article.Modified > article.Date)
-    {
-        <p class="blog-meta">@(isFa ? "آخرین ویرایش" : "Last updated")
-            <time datetime="@BlogDates.Iso(Model.Article.Modified)">@BlogDates.Date(Model.Article.Modified, Model.Culture)</time>
-        </p>
-    }
-    @if (article.Tags.Count > 0)
-    {
-        <div class="blog-tags">
-            @foreach (var tag in article.Tags)
+<section class="page-body-section">
+    <div class="container minimal-article-shell">
+        <header class="minimal-article-header">
+            <nav class="breadcrumb" aria-label="@Local("مسیر صفحه", "Breadcrumb")">
+                <a href="/@culture">@Local("خانه", "Home")</a>
+                <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                <a href="@BlogRoutes.Page(culture)">@Local("بلاگ", "Blog")</a>
+                <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                <span aria-current="page">@article.Title</span>
+            </nav>
+            <h1 class="page-title">@article.Title</h1>
+            <div class="article-meta-row tabular-nums">
+                <time datetime="@BlogDates.Iso(article.Date)">@BlogDates.Date(article.Date, culture)</time>
+                <span class="meta-sep" aria-hidden="true">·</span>
+                <span>@Model.Body.ReadingMinutes @Local("دقیقه مطالعه", "min read")</span>
+                <span class="meta-sep" aria-hidden="true">·</span>
+                <a href="@BlogRoutes.Page(culture, BlogKind.Category, article.CategorySlug)" class="card-kicker">@article.Category</a>
+                <span class="meta-sep" aria-hidden="true">·</span>
+                <span>@Model.Views @Local("بازدید", "views")</span>
+                @if (Model.Article.Modified > article.Date)
+                {
+                    <span class="meta-sep" aria-hidden="true">·</span>
+                    <span>@Local("آخرین ویرایش", "Last updated")
+                        <time datetime="@BlogDates.Iso(Model.Article.Modified)">@BlogDates.Date(Model.Article.Modified, culture)</time>
+                    </span>
+                }
+            </div>
+            @if (article.Tags.Count > 0)
             {
-                <a href="@BlogRoutes.Page(Model.Culture, BlogKind.Tag, tag.Slug)">@tag.Name</a>
+                <div class="article-tags-row">
+                    @for (var index = 0; index < article.Tags.Count; index++)
+                    {
+                        var tag = article.Tags[index];
+                        if (index != 0) { <span class="meta-sep" aria-hidden="true">·</span> }
+                        <a href="@BlogRoutes.Page(culture, BlogKind.Tag, tag.Slug)" class="tag-text-link">@("#" + tag.Name)</a>
+                    }
+                </div>
             }
-        </div>
-    }
-</header>
-@if (article.Cover is { } cover)
-{
-    <figure class="blog-hero">
-        <partial name="_BlogCover" model="cover" view-data='new ViewDataDictionary(ViewData) { ["Eager"] = true }' />
-        @if (cover.Caption is { } caption) { <figcaption>@caption</figcaption> }
-    </figure>
-}
-<div class="blog-article-grid">
-    <article>
-        @if (Model.Body.Headings.Count > 0)
+        </header>
+        @if (article.Cover is { } cover)
         {
-            <details class="blog-toc-mobile">
-                <summary>@(isFa ? "فهرست مطالب" : "In this article")</summary>
-                <partial name="_BlogToc" model="Model.Body.Headings" />
-            </details>
+            <figure class="minimal-cover-wrap">
+                <partial name="_BlogCover" model="cover" view-data='new ViewDataDictionary(ViewData) { ["Eager"] = true }' />
+                @if (cover.Caption is { } caption) { <figcaption>@caption</figcaption> }
+            </figure>
         }
-        <div class="blog-prose" data-reading-article>@Html.Raw(Model.Body.Html)</div>
-        <div class="blog-share">
-            <a href="https://www.linkedin.com/sharing/share-offsite/?url=@escaped" rel="noopener noreferrer" target="_blank">LinkedIn</a>
-            <a href="https://t.me/share/url?url=@escaped" rel="noopener noreferrer" target="_blank">Telegram</a>
-            <button type="button" data-copy-url="@share" hidden>
-                @(isFa ? "کپی پیوند" : "Copy link")
-            </button>
-            <span data-copy-url-status role="status"></span>
-        </div>
-    </article>
-    <aside class="blog-aside">
         @if (Model.Body.Headings.Count > 0)
         {
-            <div class="blog-toc-desktop">
-                <h2>@(isFa ? "فهرست مطالب" : "In this article")</h2>
-                <partial name="_BlogToc" model="Model.Body.Headings" />
+            <div class="mobile-toc-accordion">
+                <button type="button" class="mobile-toc-trigger" id="mobile-toc-toggle" data-panel-toggle aria-expanded="false" aria-controls="mobile-toc-panel">
+                    <span>@tocTitle</span><partial name="_SiteIcon" model='"chevronDown"' />
+                </button>
+                <div class="mobile-toc-panel" id="mobile-toc-panel" hidden>
+                    <nav class="toc-list" aria-label="@tocTitle"><partial name="_BlogToc" model="Model.Body.Headings" /></nav>
+                </div>
             </div>
         }
-        @if (Model.Article.Related.Count > 0)
-        {
-            <h2>@(isFa ? "مقاله‌های پیشنهادی" : "Related articles")</h2>
-            <ul>
-                @foreach (var related in Model.Article.Related)
+        <div class="minimal-article-grid">
+            <article class="article-prose" id="article-body">
+                <div data-reading-article>@Html.Raw(Model.Body.Html)</div>
+                <div class="share-bar">
+                    <span style="font-weight:700;color:var(--text-primary)">@Local("اشتراک‌گذاری", "Share")</span>
+                    <div class="share-buttons">
+                        <a href="https://www.linkedin.com/sharing/share-offsite/?url=@escaped" rel="noopener noreferrer" target="_blank" class="btn btn-tonal"><partial name="_SiteIcon" model='"linkedin"' /><span>LinkedIn</span></a>
+                        <a href="https://t.me/share/url?url=@escaped" rel="noopener noreferrer" target="_blank" class="btn btn-tonal"><partial name="_SiteIcon" model='"send"' /><span>Telegram</span></a>
+                        <button type="button" class="btn btn-secondary" id="share-copy-url" data-copy-url="@share" hidden><partial name="_SiteIcon" model='"copy"' /><span>@Local("کپی پیوند", "Copy Link")</span></button>
+                        <span data-copy-url-status role="status"></span>
+                    </div>
+                </div>
+            </article>
+            <aside class="minimal-sidebar">
+                @if (Model.Body.Headings.Count > 0)
                 {
-                    <li><a href="@BlogRoutes.Page(Model.Culture, BlogKind.Article, related.Slug)">@related.Title</a></li>
+                    <div class="minimal-sidebar-block desktop-toc-block">
+                        <h2 class="sidebar-heading">@tocTitle</h2>
+                        <nav class="toc-list" aria-label="@tocTitle"><partial name="_BlogToc" model="Model.Body.Headings" /></nav>
+                    </div>
                 }
-            </ul>
-        }
-        @if (Model.Categories.Count > 0)
-        {
-            <h2>@(isFa ? "دسته‌ها" : "Categories")</h2>
-            <ul>
-                @foreach (var category in Model.Categories)
+                @if (Model.Article.Related.Count > 0)
                 {
-                    <li><a href="@BlogRoutes.Page(Model.Culture, BlogKind.Category, category.Slug)">@category.Name</a></li>
+                    <div class="minimal-sidebar-block">
+                        <h2 class="sidebar-heading">@Local("مقاله‌های پیشنهادی", "Suggested Articles")</h2>
+                        <div style="display:flex;flex-direction:column;gap:12px">
+                            @foreach (var related in Model.Article.Related)
+                            {
+                                <a href="@BlogRoutes.Page(culture, BlogKind.Article, related.Slug)" style="display:flex;flex-direction:column;gap:3px;padding-bottom:10px;border-bottom:1px solid var(--border-hairline)">
+                                    <span style="font-size:0.875rem;font-weight:600;color:var(--text-primary)">@related.Title</span>
+                                    <span style="font-size:0.75rem;color:var(--text-muted)">@BlogDates.Date(related.Date, culture)</span>
+                                </a>
+                            }
+                        </div>
+                    </div>
                 }
-            </ul>
-        }
-    </aside>
-</div>
+                @if (Model.Categories.Count > 0)
+                {
+                    <div class="minimal-sidebar-block">
+                        <h2 class="sidebar-heading">@Local("دسته‌ها", "Categories")</h2>
+                        <div style="display:flex;flex-direction:column;gap:6px">
+                            @foreach (var category in Model.Categories)
+                            {
+                                <a href="@BlogRoutes.Page(culture, BlogKind.Category, category.Slug)" class="toc-link">@category.Name</a>
+                            }
+                        </div>
+                    </div>
+                }
+            </aside>
+        </div>
+    </div>
+</section>

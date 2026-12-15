@@ -1,17 +1,15 @@
 @model A98M.Web.Portfolio.ResumeViewModel
 <section aria-labelledby="resume-education">
-    <h2 id="resume-education">@(Model.Culture == "fa" ? "سوابق تحصیلی" : "Education")</h2>
-    <ul class="resume-education-list">
-        @foreach (var education in Model.Profile.Education)
-        {
-            <li>
-                <h3>@education.Qualification</h3>
-                <p class="resume-meta">@education.Institution <span>@education.Period</span></p>
-                @if (education.Detail is { Length: > 0 } detail)
-                {
-                    <p>@detail</p>
-                }
-            </li>
-        }
-    </ul>
+    <h2 class="resume-section-badge" id="resume-education">@(Model.Culture == "fa" ? "سوابق تحصیلی" : "Education")</h2>
+    @foreach (var education in Model.Profile.Education)
+    {
+        <div class="resume-exp-item">
+            <div class="resume-exp-head">
+                <h3 class="resume-exp-role">@education.Qualification</h3>
+                <span class="resume-exp-period tabular-nums">@education.Period</span>
+            </div>
+            <div class="resume-exp-company">@education.Institution</div>
+            @if (education.Detail is { Length: > 0 } detail) { <p>@detail</p> }
+        </div>
+    }
 </section>

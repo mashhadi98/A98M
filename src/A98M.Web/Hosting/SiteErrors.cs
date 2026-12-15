@@ -1,5 +1,8 @@
-using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
 namespace A98M.Web.Hosting;
 
@@ -36,8 +39,6 @@ internal static class SiteErrors
             return;
 
         var language = english ? "en" : "fa";
-        var direction = english ? "ltr" : "rtl";
-        var home = english ? "Home" : "خانه";
         var detail = (status, english) switch
         {
             (404, true) => "Check the address or return to the homepage.",
@@ -52,32 +53,16 @@ internal static class SiteErrors
         if (HttpMethods.IsHead(context.Request.Method))
             return;
 
-        var font = english ? "dm-sans" : "vazirmatn";
-        await context.Response.WriteAsync($"""
-            <!doctype html>
-            <html lang="{language}" dir="{direction}">
-            <head>
-              <meta charset="utf-8">
-              <meta name="viewport" content="width=device-width, initial-scale=1">
-              <meta name="robots" content="noindex">
-              <title>{status} {HtmlEncoder.Default.Encode(title)}</title>
-              <link rel="stylesheet" href="/public-assets/{font}.css">
-              <link rel="stylesheet" href="/public-assets/jetbrains-mono.css">
-              <link rel="stylesheet" href="/css/error.css">
-            </head>
-            <body>
-              <main class="error-terminal">
-                <div class="error-titlebar" aria-hidden="true"><i></i><i></i><i></i></div>
-                <div class="error-body">
-                  <p class="error-command" dir="ltr" aria-hidden="true">$ status {status}</p>
-                  <h1><bdi>{status}</bdi> {HtmlEncoder.Default.Encode(title)}</h1>
-                  <p>{HtmlEncoder.Default.Encode(detail)}</p>
-                  <a href="/{language}">{HtmlEncoder.Default.Encode(home)}</a>
-                </div>
-              </main>
-            </body>
-            </html>
-            """, context.RequestAborted);
+        var view = new ViewResult
+        {
+            ViewName = "/Views/Shared/SiteError.cshtml",
+            StatusCode = status,
+            ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary())
+            {
+                Model = (language, status, title, detail)
+            }
+        };
+        await view.ExecuteResultAsync(new ActionContext(context, context.GetRouteData(), new ActionDescriptor()));
     }
 }
 

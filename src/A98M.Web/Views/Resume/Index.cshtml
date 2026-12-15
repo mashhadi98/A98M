@@ -1,128 +1,145 @@
 @using A98M.Application.Portfolio
 @using A98M.Web.Portfolio
+@inject A98M.Web.Contact.ContactForms SiteContacts
 @model ResumeViewModel
 @{
     var persian = Model.Culture == "fa";
     var profile = Model.Profile;
-    var title = persian ? "رزومه" : "Résumé";
+    string Local(string fa, string en) => persian ? fa : en;
+    var title = Local("رزومه حرفه‌ای", "Interactive Resume");
+    var links = SiteContacts.Links(Model.Culture);
     bool IsPdf(string? path) => Url.IsLocalUrl(path) && path!.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
 }
-@section Styles {
-    <link rel="stylesheet" href="~/css/experience.css" asp-append-version="true">
-    <link rel="stylesheet" href="~/css/resume.css" asp-append-version="true">
-}
-<nav class="blog-breadcrumb" aria-label="@(persian ? "مسیر صفحه" : "Breadcrumb")">
-    <a href="/@Model.Culture">@(persian ? "خانه" : "Home")</a>
-    <span aria-current="page">@title</span>
-</nav>
-<article class="resume-sheet">
-    <header class="resume-header">
-        @if (Url.IsLocalUrl(profile.PortraitPath))
-        {
-            <div class="resume-portrait">
-                <img src="@Url.Content(profile.PortraitPath)" alt="" width="160" height="160" asp-append-version="true">
-            </div>
-        }
-        <div>
-            <h1>@(profile.Name ?? title)</h1>
-            @if (profile.Role is { Length: > 0 } role)
-            {
-                <p class="resume-role">@role</p>
-            }
-        </div>
-        @if (IsPdf(profile.PrintPath) || IsPdf(profile.DownloadPath))
-        {
-            <nav class="resume-actions" aria-label="@(persian ? "فایل‌های رزومه" : "Résumé files")">
-                @if (IsPdf(profile.PrintPath))
-                {
-                    <a href="@Url.Content(profile.PrintPath)" target="_blank" rel="noopener">
-                        @(persian ? "نسخهٔ چاپی PDF" : "Print PDF")
-                    </a>
-                }
-                @if (IsPdf(profile.DownloadPath))
-                {
-                    <a href="@Url.Content(profile.DownloadPath)" download>
-                        @(persian ? "دانلود PDF" : "Download PDF")
-                    </a>
-                }
+<section class="resume-page-wrap">
+    <div class="container">
+        <div class="no-print">
+            <nav class="breadcrumb" aria-label="@Local("مسیر صفحه", "Breadcrumb")">
+                <a href="/@Model.Culture">@Local("خانه", "Home")</a>
+                <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                <span aria-current="page">@Local("رزومه", "Résumé")</span>
             </nav>
-        }
-    </header>
-    <div class="resume-main">
-        @if (profile.Summary.Length > 0)
-        {
-            <section aria-labelledby="resume-summary">
-                <h2 id="resume-summary">@(persian ? "معرفی" : "Profile")</h2>
-                @foreach (var paragraph in profile.Summary)
+            <div class="resume-actions-bar">
+                <div>
+                    <h1 class="page-title">@title</h1>
+                    <p class="page-lead">@Local("رزومه را در همین صفحه بخوانید یا نسخهٔ PDF را دریافت کنید.", "Read the résumé here or download the PDF.")</p>
+                </div>
+                @if (IsPdf(profile.PrintPath) || IsPdf(profile.DownloadPath))
                 {
-                    <p>@paragraph</p>
+                    <nav class="resume-action-buttons" aria-label="@Local("فایل‌های رزومه", "Résumé files")">
+                        @if (IsPdf(profile.PrintPath))
+                        {
+                            <a href="@Url.Content(profile.PrintPath)" target="_blank" rel="noopener" class="btn btn-primary">
+                                <partial name="_SiteIcon" model='"printer"' /><span>@Local("نسخهٔ چاپی PDF", "Print PDF")</span>
+                            </a>
+                        }
+                        @if (IsPdf(profile.DownloadPath))
+                        {
+                            <a href="@Url.Content(profile.DownloadPath)" download class="btn btn-tonal">
+                                <partial name="_SiteIcon" model='"download"' /><span>@Local("دانلود PDF", "Download PDF")</span>
+                            </a>
+                        }
+                    </nav>
                 }
-            </section>
-        }
-        @if (!persian && profile.Education.Length > 0)
-        {
-            <partial name="_ResumeEducation" model="Model" />
-        }
-        <section aria-labelledby="resume-experiences">
-            <h2 id="resume-experiences">@(persian ? "سوابق شغلی" : "Work Experience")</h2>
-            @if (Model.Experience.Count == 0)
-            {
-                <p>@(persian ? "هنوز سابقهٔ شغلی ثبت نشده است." : "No work experience has been published yet.")</p>
-            }
-            else
-            {
-                <ol class="experience-timeline">
-                    @foreach (var snapshot in Model.Experience)
-                    {
-                        var entry = snapshot.Item;
-                        <li id="@entry.AnchorKey" class="experience-entry">
-                            <h3>@entry.Title</h3>
-                            <p class="resume-meta">@entry.Company <span>@ExperienceCalendar.Range(Model.Culture, entry.StartMonth, entry.EndMonth)</span></p>
-                            <p>@entry.Summary</p>
-                            @if (snapshot.DetailsHtml is { Length: > 0 } details)
+            </div>
+        </div>
+        <div class="resume-sheet">
+            <aside class="resume-rail">
+                @if (Url.IsLocalUrl(profile.PortraitPath))
+                {
+                    <div class="diamond-portrait-wrap">
+                        <div class="diamond-frame"><img src="@Url.Content(profile.PortraitPath)" alt="" width="160" height="160" asp-append-version="true"></div>
+                    </div>
+                }
+                @if (profile.Skills.Length > 0)
+                {
+                    <section aria-labelledby="resume-skills">
+                        <h2 class="resume-section-badge" id="resume-skills">@Local("مهارت‌ها", "Skills")</h2>
+                        <partial name="_ResumeSkillGroups" model="profile.Skills" />
+                    </section>
+                }
+                @if (profile.Languages.Length > 0)
+                {
+                    <section aria-labelledby="resume-languages">
+                        <h2 class="resume-section-badge" id="resume-languages">@Local("زبان‌ها", "Languages")</h2>
+                        <div class="resume-rail-list">
+                            @foreach (var language in profile.Languages)
                             {
-                                <div class="blog-prose">@Html.Raw(details)</div>
+                                <div dir="auto"><strong style="color:#ffffff">@language.Heading</strong> <span style="color:var(--resume-muted)">— @string.Join(" · ", language.Items)</span></div>
                             }
-                            <partial name="_ExperienceTechnologies" model="entry.Technologies" />
-                        </li>
-                    }
-                </ol>
-            }
-        </section>
-        @if (persian && profile.Education.Length > 0)
-        {
-            <partial name="_ResumeEducation" model="Model" />
-        }
-        @if (profile.Projects.Length > 0)
-        {
-            <section aria-labelledby="resume-projects">
-                <h2 id="resume-projects">@(persian ? "پروژه‌ها" : "Projects")</h2>
-                <ul class="resume-project-list">
-                    @foreach (var project in profile.Projects)
+                        </div>
+                    </section>
+                }
+                @if (links.Count > 0)
+                {
+                    <section aria-labelledby="resume-contact">
+                        <h2 class="resume-section-badge" id="resume-contact">@Local("تماس", "Contact")</h2>
+                        <div class="resume-rail-list">
+                            @foreach (var link in links)
+                            {
+                                var external = link.Icon != "mail";
+                                <a href="@link.Url" target="@(external ? "_blank" : null)" rel="@(external ? "noopener noreferrer" : null)" style="color:var(--resume-lavender);text-decoration:underline;word-break:break-word">@(external ? link.Label : link.Url["mailto:".Length..])</a>
+                            }
+                        </div>
+                    </section>
+                }
+            </aside>
+            <div class="resume-main">
+                <header>
+                    <h2 class="resume-name">@(profile.Name ?? title)</h2>
+                    @if (profile.Role is { Length: > 0 } role) { <div class="resume-role-title">@role</div> }
+                    <div class="resume-divider"></div>
+                </header>
+                @if (profile.Summary.Length > 0)
+                {
+                    <section aria-labelledby="resume-summary">
+                        <h2 class="resume-section-badge" id="resume-summary">@Local("خلاصه حرفه‌ای", "Professional Summary")</h2>
+                        @foreach (var paragraph in profile.Summary) { <p>@paragraph</p> }
+                    </section>
+                }
+                <section aria-labelledby="resume-experiences">
+                    <h2 class="resume-section-badge" id="resume-experiences">@Local("سوابق شغلی", "Work Experience")</h2>
+                    @if (Model.Experience.Count == 0)
                     {
-                        <li>@project.Name <span>@project.Period</span></li>
+                        <p>@Local("هنوز سابقهٔ شغلی ثبت نشده است.", "No work experience has been published yet.")</p>
                     }
-                </ul>
-            </section>
-        }
+                    else
+                    {
+                        @foreach (var snapshot in Model.Experience)
+                        {
+                            var entry = snapshot.Item;
+                            <article id="@entry.AnchorKey" class="resume-exp-item">
+                                <div class="resume-exp-head">
+                                    <h3 class="resume-exp-role">@entry.Title</h3>
+                                    <span class="resume-exp-period tabular-nums">@ExperienceCalendar.Range(Model.Culture, entry.StartMonth, entry.EndMonth)</span>
+                                </div>
+                                <div class="resume-exp-company">@entry.Company</div>
+                                <p>@entry.Summary</p>
+                                @if (snapshot.DetailsHtml is { Length: > 0 } details)
+                                {
+                                    <div class="resume-details">@Html.Raw(details)</div>
+                                }
+                                @if (entry.Technologies.Count > 0)
+                                {
+                                    <partial name="_InlineList" model="entry.Technologies" />
+                                }
+                            </article>
+                        }
+                    }
+                </section>
+                @if (profile.Education.Length > 0) { <partial name="_ResumeEducation" model="Model" /> }
+                @if (profile.Projects.Length > 0)
+                {
+                    <section aria-labelledby="resume-projects">
+                        <h2 class="resume-section-badge" id="resume-projects">@Local("پروژه‌ها", "Projects")</h2>
+                        <ul class="resume-bullets">
+                            @foreach (var project in profile.Projects)
+                            {
+                                <li><div class="resume-exp-head"><span>@project.Name</span><span class="resume-exp-period">@project.Period</span></div></li>
+                            }
+                        </ul>
+                    </section>
+                }
+            </div>
+        </div>
     </div>
-    @if (profile.Skills.Length > 0 || profile.Languages.Length > 0)
-    {
-        <aside class="resume-rail">
-            @if (profile.Skills.Length > 0)
-            {
-                <section aria-labelledby="resume-skills">
-                    <h2 id="resume-skills">@(persian ? "مهارت‌ها" : "Skills")</h2>
-                    <partial name="_ResumeSkillGroups" model="profile.Skills" />
-                </section>
-            }
-            @if (profile.Languages.Length > 0)
-            {
-                <section aria-labelledby="resume-languages">
-                    <h2 id="resume-languages">@(persian ? "زبان‌ها" : "Languages")</h2>
-                    <partial name="_ResumeSkillGroups" model="profile.Languages" />
-                </section>
-            }
-        </aside>
-    }
-</article>
+</section>

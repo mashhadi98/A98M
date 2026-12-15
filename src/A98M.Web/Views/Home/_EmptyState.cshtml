@@ -1,9 +1,7 @@
 @model A98M.Web.Portfolio.HomepageEmptyState
-<div class="home-empty">
-    <span class="home-icon"><partial name="_SiteIcon" model='"bookOpen"' /></span>
-    <p>@Model.Message</p>
-    @if (Model.Link is { } href)
-    {
-        <a class="home-button home-button-outline" href="@href">@Model.LinkLabel</a>
-    }
+<div class="empty-state">
+    <span class="empty-state-icon"><partial name="_SiteIcon" model="Model.Icon" /></span>
+    <div class="empty-state-title">@Model.Message</div>
+    @if (Model.Description is { } description) { <p class="empty-state-desc">@description</p> }
+    @if (Model.Link is { } href) { <a class="btn btn-tonal" href="@href">@Model.LinkLabel</a> }
 </div>

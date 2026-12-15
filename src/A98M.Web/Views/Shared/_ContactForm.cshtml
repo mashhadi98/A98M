@@ -12,92 +12,99 @@
         ("Message", Model.Local("پیام", "Message"), Model.Input.Message, ContactMessage.MessageLimit, "textarea", null, true)
     };
 }
-<div class="contact-panel" data-contact-panel>
+<div data-contact-panel>
     @if (Model.Success is not null)
     {
-        <p class="contact-success" data-contact-focus role="status" tabindex="-1">@Model.Success</p>
+        <div class="form-success-box" data-contact-focus role="status" tabindex="-1">
+            <div class="form-success-title">@Model.Success</div>
+            <div><a href="/@Model.Culture/contact" class="btn btn-secondary">@Model.Local("ارسال پیام دیگری", "Send Another Message")</a></div>
+        </div>
     }
     else
     {
-        <form class="contact-form" method="post" action="/@Model.Culture/contact" data-contact-form
+        <form class="form-grid" id="@(Model.Prefix)-form" method="post" action="/@Model.Culture/contact" data-contact-form
               data-loading="@Model.Local("در حال ارسال…", "Sending…")"
               data-request-error="@Model.Local("ارسال انجام نشد. دوباره تلاش کنید.", "The request failed. Try again.")">
             @Html.AntiForgeryToken()
             <input type="hidden" name="Surface" value="@(Model.OnHome ? "home" : "page")">
             @if (Model.Notice is not null)
             {
-                <p id="@status" class="contact-error" data-contact-focus role="alert" tabindex="-1">@Model.Notice</p>
+                <p id="@status" class="form-error" data-contact-focus role="alert" tabindex="-1">@Model.Notice</p>
             }
-            @foreach (var field in fields)
+            @for (var index = 0; index < 4; index += 2)
             {
-                var id = Model.Prefix + "-" + field.Name;
-                var error = Model.Error(field.Name, field.Limit);
-                var errorId = error is null ? null : id + "-error";
-                <div class="contact-field">
-                    <label for="@id">@field.Label</label>
-                    @if (field.Type == "textarea")
+                <div class="form-row-2">
+                    @foreach (var field in fields.Skip(index).Take(2))
                     {
-                        <textarea id="@id" name="@field.Name" rows="5" maxlength="@field.Limit" dir="auto" required
-                                  aria-invalid="@(error is null ? null : "true")" aria-describedby="@errorId">@field.Value</textarea>
-                    }
-                    else
-                    {
-                        <input id="@id" name="@field.Name" type="@field.Type" value="@field.Value"
-                               autocomplete="@field.Autocomplete" maxlength="@field.Limit"
-                               dir="@(field.Type is "email" or "tel" ? "ltr" : "auto")" required="@field.Required"
-                               aria-invalid="@(error is null ? null : "true")" aria-describedby="@errorId">
-                    }
-                    @if (error is not null)
-                    {
-                        <span id="@errorId" class="contact-error">@error</span>
+                        var id = Model.Prefix + "-" + field.Name;
+                        var error = Model.Error(field.Name, field.Limit);
+                        var errorId = error is null ? null : id + "-error";
+                        <div class="form-field">
+                            <label class="form-label" for="@id">@field.Label</label>
+                            <input class="field-input" id="@id" name="@field.Name" type="@field.Type" value="@field.Value"
+                                   autocomplete="@field.Autocomplete" maxlength="@field.Limit" dir="@(field.Type is "email" or "tel" ? "ltr" : "auto")"
+                                   required="@field.Required" aria-invalid="@(error is null ? null : "true")" aria-describedby="@errorId">
+                            @if (error is not null) { <span id="@errorId" class="form-error">@error</span> }
+                        </div>
                     }
                 </div>
             }
+            @{
+                var message = fields[^1];
+                var messageId = Model.Prefix + "-" + message.Name;
+                var messageError = Model.Error(message.Name, message.Limit);
+            }
+            <div class="form-field">
+                <label class="form-label" for="@messageId">@message.Label</label>
+                <textarea class="field-textarea" id="@messageId" name="@message.Name" rows="5" maxlength="@message.Limit" dir="auto" required
+                          aria-invalid="@(messageError is null ? null : "true")" aria-describedby="@(messageError is null ? null : messageId + "-error")">@message.Value</textarea>
+                @if (messageError is not null) { <span id="@(messageId)-error" class="form-error">@messageError</span> }
+            </div>
             @if (Model.Challenge.Local)
             {
                 var answerId = Model.Prefix + "-code";
                 var audioLabel = Model.Prefix + "-audio";
-                <fieldset class="contact-captcha">
-                    <legend>@Model.Local("تأیید امنیتی", "Security check")</legend>
-                    @if (Model.Challenge.Id is { } challenge)
+                <fieldset class="form-field contact-challenge">
+                    <legend class="form-label">@Model.Local("تأیید امنیتی", "Security check")</legend>
+                    <div class="captcha-box">
+                        @if (Model.Challenge.Id is { } challenge)
+                        {
+                            var url = $"/{Model.Culture}/contact/challenge/{challenge}";
+                            <input type="hidden" name="CaptchaId" value="@challenge">
+                            <img src="@($"{url}/image")" width="228" height="70" loading="lazy"
+                                 alt="@Model.Local("تصویر کد امنیتی شش‌کاراکتری", "Image of the six-character security code")">
+                        }
+                        <button class="btn btn-ghost" type="submit" name="Intent" value="refresh" formnovalidate aria-label="@Model.Local("دریافت کد تازه", "Get a new code")">
+                            <partial name="_SiteIcon" model='"refresh"' />
+                        </button>
+                    </div>
+                    @if (Model.Challenge.Id is { } audioChallenge)
                     {
-                        var url = $"/{Model.Culture}/contact/challenge/{challenge}";
-                        <input type="hidden" name="CaptchaId" value="@challenge">
-                        <img src="@($"{url}/image")" width="228" height="70" loading="lazy"
-                             alt="@Model.Local("تصویر کد امنیتی شش‌کاراکتری", "Image of the six-character security code")">
-                        <div class="contact-captcha-audio" role="group" aria-labelledby="@audioLabel">
-                            <span id="@audioLabel">@Model.Local("شنیدن کد امنیتی به انگلیسی", "Listen to the security code")</span>
-                            <audio controls preload="none" src="@($"{url}/audio")" aria-labelledby="@audioLabel"></audio>
+                        <div class="form-field" role="group" aria-labelledby="@audioLabel">
+                            <span class="form-label" id="@audioLabel">@Model.Local("شنیدن کد امنیتی به انگلیسی", "Listen to the security code")</span>
+                            <audio controls preload="none" src="@($"/{Model.Culture}/contact/challenge/{audioChallenge}/audio")" aria-labelledby="@audioLabel"></audio>
                         </div>
-                        <div class="contact-field">
-                            <label for="@answerId">@Model.Local("کد شش‌کاراکتری را وارد کنید.", "Enter the six-character code.")</label>
-                            <input id="@answerId" name="CaptchaAnswer" dir="ltr" spellcheck="false"
-                                   autocomplete="off" minlength="6" maxlength="6" required>
-                        </div>
+                        <label class="form-label" for="@answerId">@Model.Local("کد شش‌کاراکتری را وارد کنید.", "Enter the six-character code.")</label>
+                        <input class="field-input" id="@answerId" name="CaptchaAnswer" dir="ltr" spellcheck="false"
+                               autocomplete="off" minlength="6" maxlength="6" required>
                     }
-                    <button class="contact-secondary" type="submit" name="Intent" value="refresh" formnovalidate>
-                        @Model.Local("دریافت کد تازه", "Get a new code")
-                    </button>
                 </fieldset>
             }
             else
             {
-                <div class="contact-google" data-contact-google="@Model.Challenge.SiteKey"
+                <div class="form-field" data-contact-google="@Model.Challenge.SiteKey"
                      data-google-error="@Model.Local("بارگیری تأیید امنیتی انجام نشد.", "The security check could not load.")"
                      data-google-expired="@Model.Local("زمان تأیید امنیتی تمام شد. دوباره تلاش کنید.", "The security check expired. Try again.")">
                     <div data-google-widget></div>
-                    <p class="contact-error" role="status" data-google-status></p>
-                    <button class="contact-secondary" type="button" data-google-retry hidden>
-                        @Model.Local("تلاش مجدد", "Try again")
-                    </button>
-                    <noscript><p>@Model.Local("برای استفاده از تأیید Google، جاوااسکریپت را فعال کنید.",
-                        "Enable JavaScript to complete Google verification.")</p></noscript>
+                    <p class="form-error" role="status" data-google-status></p>
+                    <button class="btn btn-tonal" type="button" data-google-retry hidden>@Model.Local("تلاش مجدد", "Try again")</button>
+                    <noscript><p>@Model.Local("برای استفاده از تأیید Google، جاوااسکریپت را فعال کنید.", "Enable JavaScript to complete Google verification.")</p></noscript>
                 </div>
             }
-            <div class="contact-actions">
-                <button class="contact-primary" type="submit">@Model.Local("ارسال پیام", "Send message")</button>
+            <div>
+                <button class="btn btn-primary" type="submit"><partial name="_SiteIcon" model='"send"' /><span>@Model.Local("ارسال پیام", "Send Message")</span></button>
                 <span data-contact-status role="status"></span>
             </div>
         </form>
     }
-</div>
+}

@@ -1,0 +1,24 @@
+@model (string Culture, int Current, int Last, Func<int, string> PageUrl)
+@{
+    var persian = Model.Culture == "fa";
+}
+@if (Model.Last > 1)
+{
+    <nav class="pagination" aria-label="@(persian ? "صفحه‌بندی" : "Pagination")">
+        @if (Model.Current > 1)
+        {
+            <a href="@Model.PageUrl(Model.Current - 1)" class="page-btn">@(persian ? "قبلی" : "Previous")</a>
+        }
+        else { <button type="button" class="page-btn" disabled>@(persian ? "قبلی" : "Previous")</button> }
+        @for (var index = Math.Max(1, Model.Current - 2); index <= Math.Min(Model.Last, Model.Current + 2); index++)
+        {
+            var active = index == Model.Current;
+            <a href="@Model.PageUrl(index)" class="page-btn tabular-nums@(active ? " is-active" : "")" aria-current="@(active ? "page" : null)">@index</a>
+        }
+        @if (Model.Current < Model.Last)
+        {
+            <a href="@Model.PageUrl(Model.Current + 1)" class="page-btn">@(persian ? "بعدی" : "Next")</a>
+        }
+        else { <button type="button" class="page-btn" disabled>@(persian ? "بعدی" : "Next")</button> }
+    </nav>
+}

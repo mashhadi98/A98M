@@ -24,7 +24,7 @@
   </Target>
   <Target Name="BuildBlogAssets" DependsOnTargets="RestoreBlogAssets"
           Inputs="ClientAssets/package-lock.json;ClientAssets/build.mjs;ClientAssets/admin.js;ClientAssets/editor.js;ClientAssets/blog.js"
-          Outputs="wwwroot/admin-assets/admin.js;wwwroot/admin-assets/adminlte.css;wwwroot/admin-assets/editor.js;wwwroot/admin-assets/editor.css;wwwroot/public-assets/bootstrap.min.css;wwwroot/public-assets/bootstrap.rtl.min.css;wwwroot/public-assets/LICENSE-Bootstrap.txt;wwwroot/public-assets/vazirmatn.css;wwwroot/public-assets/dm-sans.css;wwwroot/public-assets/jetbrains-mono.css;wwwroot/public-assets/blog.js;wwwroot/public-assets/blog.css;wwwroot/public-assets/LICENSE-Highlight.js.txt"
+          Outputs="wwwroot/admin-assets/admin.js;wwwroot/admin-assets/adminlte.css;wwwroot/admin-assets/editor.js;wwwroot/admin-assets/editor.css;wwwroot/public-assets/bootstrap.min.css;wwwroot/public-assets/bootstrap.rtl.min.css;wwwroot/public-assets/LICENSE-Bootstrap.txt;wwwroot/public-assets/vazirmatn.css;wwwroot/public-assets/dm-sans.css;wwwroot/public-assets/plus-jakarta-sans.css;wwwroot/public-assets/jetbrains-mono.css;wwwroot/public-assets/blog.js;wwwroot/public-assets/blog.css;wwwroot/public-assets/LICENSE-Highlight.js.txt"
           Condition="'$(DesignTimeBuild)' != 'true'">
     <Exec Command="$(NpmCommand) run build" WorkingDirectory="ClientAssets" />
   </Target>

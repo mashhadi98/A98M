@@ -1,85 +1,163 @@
 (() => {
     const root = document.documentElement;
     const dark = matchMedia('(prefers-color-scheme: dark)');
-    const desktop = matchMedia('(min-width: 56rem)');
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    const preferences = ['system', 'light', 'dark'];
+    const mobile = matchMedia('(max-width: 960px)');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const preferences = ['light', 'dark', 'system'];
     let preference = 'system';
 
     try {
-        const saved = sessionStorage.getItem('a98m.theme');
+        const saved = localStorage.getItem('portfolio_theme') ?? sessionStorage.getItem('a98m.theme');
         if (preferences.includes(saved)) preference = saved;
     } catch {
-        // Storage can be disabled. The current page still supports theme changes.
+        // The current page still supports theme changes when storage is disabled.
     }
 
     function applyTheme() {
-        const theme = preference === 'system' ? (dark.matches ? 'dark' : 'light') : preference;
-        root.dataset.theme = theme;
-        root.dataset.bsTheme = theme;
+        root.classList.toggle('dark', preference === 'dark' || (preference === 'system' && dark.matches));
     }
 
     applyTheme();
     dark.addEventListener('change', applyTheme);
 
     document.addEventListener('DOMContentLoaded', () => {
-        const themeSelect = document.querySelector('[data-site-theme]');
-        themeSelect.value = preference;
-        themeSelect.hidden = false;
-        themeSelect.addEventListener('change', () => {
-            preference = themeSelect.value;
-            applyTheme();
-            try {
-                sessionStorage.setItem('a98m.theme', preference);
-            } catch {
-                // Keep the theme active for this page.
+        const dropdowns = [...document.querySelectorAll('.dropdown [aria-controls]')];
+        function setExpanded(button, open) {
+            button.setAttribute('aria-expanded', String(open));
+            document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+        }
+
+        for (const button of dropdowns) {
+            button.addEventListener('click', () => {
+                const open = button.getAttribute('aria-expanded') === 'false';
+                dropdowns.forEach(item => setExpanded(item, item === button && open));
+            });
+        }
+        document.addEventListener('click', event => {
+            for (const button of dropdowns) {
+                if (!button.closest('.dropdown').contains(event.target)) setExpanded(button, false);
             }
         });
 
-        const header = document.querySelector('.site-header');
-        const backTop = document.querySelector('.site-back-top');
-        const updateScroll = () => {
-            header.classList.toggle('is-compact', window.scrollY > 24);
-            backTop.hidden = window.scrollY <= 500;
-        };
-        updateScroll();
-        window.addEventListener('scroll', updateScroll, { passive: true });
-        window.addEventListener('pageshow', updateScroll);
-        backTop.addEventListener('click', event => {
-            event.preventDefault();
-            header.querySelector('.site-brand').focus({ preventScroll: true });
-            window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
-        });
-
-        const menu = document.getElementById('site-menu');
-        const toggle = document.querySelector('.site-menu-toggle');
-        if (typeof menu.showModal === 'function') {
-            root.classList.add('has-site-menu');
-            toggle.addEventListener('click', () => {
-                menu.showModal();
-                toggle.setAttribute('aria-expanded', 'true');
+        const themeButtons = document.querySelectorAll('[data-set-theme]');
+        function updateThemeControls() {
+            for (const button of themeButtons) {
+                const active = button.dataset.setTheme === preference;
+                button.classList.toggle(button.classList.contains('segmented-btn') ? 'is-active' : 'is-selected', active);
+                button.setAttribute('aria-pressed', String(active));
+                if (active && button.dataset.themeLabel) {
+                    document.getElementById('active-theme-label').textContent = button.dataset.themeLabel;
+                }
+            }
+            document.querySelectorAll('[data-theme-icon]').forEach(icon => {
+                icon.hidden = icon.dataset.themeIcon !== preference;
             });
-            menu.addEventListener('click', event => {
-                if (event.target === menu || event.target.closest('a')) menu.close();
-            });
-            menu.addEventListener('close', () => {
-                toggle.setAttribute('aria-expanded', 'false');
-                (desktop.matches ? header.querySelector('.site-brand') : toggle).focus({ preventScroll: true });
-            });
-            desktop.addEventListener('change', event => {
-                if (event.matches && menu.open) menu.close();
+        }
+        updateThemeControls();
+        for (const button of themeButtons) {
+            button.addEventListener('click', () => {
+                preference = button.dataset.setTheme;
+                applyTheme();
+                updateThemeControls();
+                try {
+                    localStorage.setItem('portfolio_theme', preference);
+                } catch {
+                    // Keep the theme active for this page.
+                }
+                const toggle = document.getElementById('theme-toggle-btn');
+                if (button.dataset.themeLabel) {
+                    setExpanded(toggle, false);
+                    toggle.focus();
+                }
             });
         }
 
-        const language = document.querySelector('.site-language');
-        language.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && language.open) {
-                language.open = false;
-                language.querySelector('summary').focus();
+        const header = document.getElementById('site-header');
+        const brand = document.getElementById('brand-logo-link');
+        const backTop = document.getElementById('back-to-top');
+        function updateScroll() {
+            header.classList.toggle('is-scrolled', scrollY > 20);
+            document.body.classList.toggle('header-compact', scrollY > 20);
+            backTop.hidden = scrollY <= 500;
+            backTop.classList.toggle('is-visible', !backTop.hidden);
+        }
+        updateScroll();
+        addEventListener('scroll', updateScroll, { passive: true });
+        addEventListener('pageshow', updateScroll);
+        backTop.addEventListener('click', () => {
+            brand.focus({ preventScroll: true });
+            scrollTo({ top: 0, behavior: reduceMotion.matches ? 'instant' : 'smooth' });
+        });
+
+        const drawer = document.getElementById('mobile-drawer');
+        const backdrop = document.getElementById('drawer-backdrop');
+        const toggle = document.getElementById('mobile-menu-btn');
+        const close = document.getElementById('drawer-close-btn');
+        const background = [header, document.getElementById('main-content'), document.getElementById('site-footer'),
+            document.getElementById('skip-to-content'), backTop];
+        let hideDrawer;
+        function setDrawer(open) {
+            clearTimeout(hideDrawer);
+            drawer.inert = !open;
+            toggle.setAttribute('aria-expanded', String(open));
+            background.forEach(element => { element.inert = open; });
+            document.body.classList.toggle('drawer-open', open);
+            if (open) {
+                drawer.hidden = backdrop.hidden = false;
+                drawer.getBoundingClientRect();
+                drawer.classList.add('is-open');
+                backdrop.classList.add('is-open');
+                close.focus();
+            } else {
+                drawer.classList.remove('is-open');
+                backdrop.classList.remove('is-open');
+                hideDrawer = setTimeout(() => { drawer.hidden = backdrop.hidden = true; }, reduceMotion.matches ? 0 : 260);
+                (mobile.matches ? toggle : brand).focus({ preventScroll: true });
+            }
+        }
+        toggle.addEventListener('click', () => setDrawer(true));
+        close.addEventListener('click', () => setDrawer(false));
+        backdrop.addEventListener('click', () => setDrawer(false));
+        mobile.addEventListener('change', () => {
+            if (!mobile.matches && toggle.getAttribute('aria-expanded') === 'true') setDrawer(false);
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                if (toggle.getAttribute('aria-expanded') === 'true') setDrawer(false);
+                for (const button of dropdowns) {
+                    if (button.getAttribute('aria-expanded') !== 'true') continue;
+                    setExpanded(button, false);
+                    button.focus();
+                }
+            }
+            if (event.key === 'Tab' && toggle.getAttribute('aria-expanded') === 'true') {
+                const focusable = [...drawer.querySelectorAll('a[href], button')];
+                const edge = event.shiftKey ? focusable[0] : focusable.at(-1);
+                if (document.activeElement === edge) {
+                    event.preventDefault();
+                    (event.shiftKey ? focusable.at(-1) : focusable[0]).focus();
+                }
             }
         });
-        document.addEventListener('click', event => {
-            if (!language.contains(event.target)) language.open = false;
+
+        document.querySelectorAll('[data-panel-toggle]').forEach(button => {
+            button.addEventListener('click', () => {
+                const open = button.getAttribute('aria-expanded') === 'false';
+                setExpanded(button, open);
+                const label = button.querySelector('span');
+                if (button.dataset.openLabel && label) {
+                    label.textContent = open ? button.dataset.closeLabel : button.dataset.openLabel;
+                }
+            });
         });
+
+        const filters = document.getElementById('blog-filter-form');
+        if (filters) {
+            filters.classList.add('is-interactive');
+            filters.querySelectorAll('select').forEach(select => {
+                select.addEventListener('change', () => filters.requestSubmit());
+            });
+        }
     });
 })();

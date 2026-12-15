@@ -32,7 +32,7 @@ function googleApi() {
 
 function initializeGoogle(panel) {
     const widget = panel.querySelector('[data-contact-google]');
-    if (!widget || widget.dataset.bound || panel.closest('details:not([open])')) return;
+    if (!widget || widget.dataset.bound || panel.closest('[hidden]')) return;
     widget.dataset.bound = 'true';
     const mount = widget.querySelector('[data-google-widget]');
     const status = widget.querySelector('[data-google-status]');
@@ -66,10 +66,11 @@ function initializeGoogle(panel) {
 }
 
 document.querySelectorAll('[data-contact-panel]').forEach(initializeGoogle);
-document.addEventListener('toggle', event => {
-    if (event.target.matches('.home-contact-form[open]'))
-        initializeGoogle(event.target.querySelector('[data-contact-panel]'));
-}, true);
+const inlinePanel = document.getElementById('inline-contact-panel');
+if (inlinePanel) {
+    const visibility = new MutationObserver(() => initializeGoogle(inlinePanel.querySelector('[data-contact-panel]')));
+    visibility.observe(inlinePanel, { attributeFilter: ['hidden'] });
+}
 
 document.addEventListener('submit', async event => {
     const form = event.target;

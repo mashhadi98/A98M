@@ -1,8 +1,5 @@
-@using A98M.Web.Blog
-@model IReadOnlyList<BlogHeading>
-<ul class="blog-toc">
-    @foreach (var heading in Model)
-    {
-        <li class="level-@heading.Level"><a href="#@heading.Id">@heading.Title</a></li>
-    }
-</ul>
+@model IReadOnlyList<A98M.Web.Blog.BlogHeading>
+@foreach (var heading in Model)
+{
+    <a class="toc-link@(heading.Level >= 3 ? " is-sub" : "")" href="#@heading.Id">@heading.Title</a>
+}

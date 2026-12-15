@@ -1,14 +1,15 @@
 @model A98M.Web.Portfolio.HomepageHeading
-<header class="home-section-heading">
-    <div>
-        <h2 id="@Model.Id">@Model.Title</h2>
-        @if (Model.Description is { } description)
-        {
-            <p>@description</p>
-        }
+@{
+    var arrow = Context.Request.RouteValues["culture"] as string == "fa" ? "arrowLeft" : "arrowRight";
+}
+<div class="section-header">
+    <div class="section-heading-group">
+        @if (Model.Kicker is { } kicker) { <span class="section-kicker">@kicker</span> }
+        <h2 class="section-title" id="@Model.Id">@Model.Title</h2>
+        @if (Model.Description is { } description) { <p class="section-subtitle">@description</p> }
     </div>
     @if (Model.Link is { } href)
     {
-        <a class="home-button home-button-outline" href="@href">@Model.LinkLabel</a>
+        <a class="section-action-link" href="@href"><span>@Model.LinkLabel</span><partial name="_SiteIcon" model="arrow" /></a>
     }
-</header>
+</div>

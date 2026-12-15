@@ -109,7 +109,7 @@ public sealed partial class WebFoundationTests
                 enIds.Add(await CreateProjectAsync(manager, "en", $"sample-{index}", $"English Project {index}"));
 
             var indexHtml = await visitor.GetStringAsync("/en/projects");
-            Assert.Equal(9, Regex.Matches(indexHtml, "<article class=\"blog-card\">").Count);
+            Assert.Equal(9, Regex.Matches(indexHtml, "<article class=\"card card-interactive\">").Count);
             Assert.DoesNotContain("Tailwind", indexHtml);
             Assert.DoesNotContain("English Project 10", indexHtml);
             var secondPage = await visitor.GetStringAsync("/en/projects?page=2");

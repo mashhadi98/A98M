@@ -5,53 +5,64 @@
     var project = Model.Project;
     var persian = Model.Culture == "fa";
     var listing = PortfolioRoutes.Page(Model.Culture);
+    var arrow = persian ? "arrowRight" : "arrowLeft";
 }
-<article class="project-detail">
-    <nav class="blog-breadcrumb" aria-label="@(persian ? "مسیر صفحه" : "Breadcrumb")">
-        <a href="@listing">@(persian ? "پروژه‌ها" : "Projects")</a>
-        <span aria-current="page">@project.Card.Title</span>
-    </nav>
-    <h1>@project.Card.Title</h1>
-    <p class="project-summary">@project.Card.Summary</p>
-    @if (project.Card.Cover is { } cover)
-    {
-        <figure class="blog-hero">
-            <partial name="_ProjectImage" model="new ProjectImageModel(cover, Eager: true)" />
-            @if (cover.Caption is { } caption)
+@section Scripts {
+    <script type="module" src="~/public-assets/blog.js" asp-append-version="true"></script>
+}
+@section Styles {
+    <link rel="stylesheet" href="~/public-assets/blog.css" asp-append-version="true">
+}
+<section class="page-body-section">
+    <div class="container">
+        <div class="project-detail-shell">
+            <nav class="breadcrumb" aria-label="@(persian ? "مسیر صفحه" : "Breadcrumb")">
+                <a href="/@Model.Culture">@(persian ? "خانه" : "Home")</a>
+                <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                <a href="@listing">@(persian ? "پروژه‌ها" : "Projects")</a>
+                <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                <span aria-current="page">@project.Card.Title</span>
+            </nav>
+            @if (project.Card.CategoryLabel is { } category) { <span class="section-kicker">@category</span> }
+            <h1 class="page-title" style="margin-top:8px">@project.Card.Title</h1>
+            <p class="page-lead" style="margin-top:8px">@project.Card.Summary</p>
+            <div class="project-meta-tonal">
+                <div>
+                    <div class="project-meta-item-label">@(persian ? "نقش" : "Role")</div>
+                    <div class="project-meta-item-value">@project.Role</div>
+                </div>
+                @if (project.Card.Technologies.Count > 0)
+                {
+                    <div>
+                        <div class="project-meta-item-label">@(persian ? "فناوری‌ها" : "Technologies")</div>
+                        <div class="project-meta-item-value">@string.Join(" · ", project.Card.Technologies)</div>
+                    </div>
+                }
+            </div>
+            @if (project.Card.Cover is { } cover)
             {
-                <figcaption>@caption</figcaption>
+                <figure class="minimal-cover-wrap" style="margin-bottom:32px">
+                    <partial name="_ProjectImage" model="new ProjectImageModel(cover, Eager: true)" />
+                    @if (cover.Caption is { } caption) { <figcaption>@caption</figcaption> }
+                </figure>
             }
-        </figure>
-    }
-    <dl class="project-meta">
-        <dt>@(persian ? "نقش" : "Role")</dt><dd>@project.Role</dd>
-        @if (project.Card.CategoryLabel is { } category)
-        {
-            <dt>@(persian ? "دسته" : "Category")</dt><dd>@category</dd>
-        }
-    </dl>
-    @if (project.Card.Technologies.Count > 0)
-    {
-        <ul class="blog-tags project-technologies" aria-label="@(persian ? "فناوری‌ها" : "Technologies")">
-            @foreach (var technology in project.Card.Technologies)
+            @if (project.DemoUrl is not null || project.GithubUrl is not null)
             {
-                <li dir="auto">@technology</li>
+                <div class="project-links-row">
+                    @if (project.DemoUrl is { } demo)
+                    {
+                        <a href="@demo" target="_blank" rel="noopener noreferrer" class="btn btn-primary">@(persian ? "مشاهدهٔ دمو" : "Live Demo")<partial name="_SiteIcon" model='"externalLink"' /></a>
+                    }
+                    @if (project.GithubUrl is { } github)
+                    {
+                        <a href="@github" target="_blank" rel="noopener noreferrer" class="btn btn-tonal"><partial name="_SiteIcon" model='"github"' /><span>@(persian ? "کد منبع" : "Source Code")</span><partial name="_SiteIcon" model='"externalLink"' /></a>
+                    }
+                </div>
             }
-        </ul>
-    }
-    @if (project.DemoUrl is not null || project.GithubUrl is not null)
-    {
-        <div class="project-links">
-            @if (project.DemoUrl is { } demo)
-            {
-                <a href="@demo" target="_blank" rel="noopener noreferrer">@(persian ? "مشاهدهٔ دمو" : "View demo")</a>
-            }
-            @if (project.GithubUrl is { } github)
-            {
-                <a href="@github" target="_blank" rel="noopener noreferrer">GitHub</a>
-            }
+            <div class="article-prose" style="max-width:100%">@Html.Raw(Model.Body.Html)</div>
+            <div class="project-back-footer">
+                <a href="@listing" class="btn btn-secondary"><partial name="_SiteIcon" model="arrow" /><span>@(persian ? "بازگشت به پروژه‌ها" : "Back to Projects")</span></a>
+            </div>
         </div>
-    }
-    <div class="blog-prose">@Html.Raw(Model.Body.Html)</div>
-    <p class="project-back"><a href="@listing">@(persian ? "بازگشت به پروژه‌ها" : "Back to projects")</a></p>
-</article>
+    </div>
+</section>

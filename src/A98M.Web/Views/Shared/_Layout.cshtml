@@ -1,20 +1,19 @@
 @using A98M.Application.Blog
 @using A98M.Web.Blog
-@inject IConfiguration SiteConfiguration
+@inject A98M.Web.Contact.ContactForms SiteContacts
 @{
-    var language = Context.Request.RouteValues["culture"] as string ?? "fa";
+    var language = ViewData["Language"] as string ?? Context.Request.RouteValues["culture"] as string ?? "fa";
     var persian = language == "fa";
     var direction = persian ? "rtl" : "ltr";
+    string Local(string fa, string en) => persian ? fa : en;
     var head = ViewData["BlogHead"] as BlogHead;
     var otherLanguage = BlogRoutes.OtherCulture(language);
     var translation = head?.TranslationPath ?? head?.Seo.AlternatePath ??
         (ViewData["TranslationPath"] as string) ?? "/" + otherLanguage;
-    var navLabel = persian ? "پیمایش اصلی" : "Main navigation";
-    var styles = persian ? "~/public-assets/bootstrap.rtl.min.css" : "~/public-assets/bootstrap.min.css";
-    var copyrightYear = BlogDates.TehranTime(DateTimeOffset.UtcNow).Year;
-    var socialLinks = new[] { (Key: "GithubUrl", Label: "GitHub", Icon: "github"),
-        (Key: "LinkedInUrl", Label: "LinkedIn", Icon: "linkedin"), (Key: "TelegramUrl", Label: "Telegram", Icon: "send") };
-    var email = SiteConfiguration["ContactSettings:Email"];
+    var themeOptions = new[] { (Id: "light", Label: Local("روشن", "Light"), Icon: "sun"),
+        (Id: "dark", Label: Local("تیره", "Dark"), Icon: "moon"),
+        (Id: "system", Label: Local("سیستم", "System"), Icon: "monitor") };
+    var socialLinks = SiteContacts.Links(language);
 }
 <!doctype html>
 <html lang="@language" dir="@direction">
@@ -22,82 +21,114 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@(head?.Seo.Title ?? ViewData["Title"])</title>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    <link rel="stylesheet" href="@styles" asp-append-version="true">
-    <link rel="stylesheet" href="~/public-assets/vazirmatn.css" asp-append-version="true">
-    @if (!persian)
-    {
-        <link rel="stylesheet" href="~/public-assets/dm-sans.css" asp-append-version="true">
-    }
     @if (head is not null)
     {
         <partial name="_BlogHead" model="head" />
-        <link rel="stylesheet" href="~/css/blog.css" asp-append-version="true">
     }
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+    else if (ViewData["Robots"] is string robots)
+    {
+        <meta name="robots" content="@robots">
+    }
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (persian)
+    {
+        <link rel="stylesheet" href="~/public-assets/vazirmatn.css" asp-append-version="true">
+    }
+    else
+    {
+        <link rel="stylesheet" href="~/public-assets/dm-sans.css" asp-append-version="true">
+        <link rel="stylesheet" href="~/public-assets/plus-jakarta-sans.css" asp-append-version="true">
+    }
+    <link rel="stylesheet" href="~/public-assets/jetbrains-mono.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/front/index.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/front/integration.css" asp-append-version="true">
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-    <a class="site-skip" href="#site-content">@(persian ? "رفتن به محتوا" : "Skip to content")</a>
-    <header class="site-header" id="site-header">
-        <div class="site-container site-header-inner">
-            <a class="site-brand" href="/@language" aria-label="@(persian ? "خانه" : "Home")">
-                <img src="~/images/am-logo.png" asp-append-version="true" alt="AM" width="38" height="28">
-            </a>
-            <nav class="site-nav" aria-label="@navLabel" id="site-navigation">
-                <partial name="_SiteNav" model="language" />
+    <a class="skip-link" href="#main-content" id="skip-to-content">@Local("پرش به محتوای اصلی", "Skip to main content")</a>
+    @await RenderSectionAsync("ReadingProgress", required: false)
+    <header id="site-header" class="site-header" data-header>
+        <div class="container header-inner">
+            <a href="/@language" class="brand-link" id="brand-logo-link" aria-label="@Local("خانه", "Home")"><img src="~/images/am-logo.png" asp-append-version="true" alt="AM" class="brand-logo" width="38" height="28"></a>
+            <nav class="desktop-nav" aria-label="@Local("پیمایش اصلی", "Primary navigation")" id="desktop-nav">
+                <partial name="_SiteNav" model='(language, "nav-link")' />
             </nav>
-            <div class="site-controls">
-                <details class="site-language">
-                    <summary>
-                        <partial name="_SiteIcon" model='"globe"' />
-                        @(persian ? "فارسی" : "English")
-                    </summary>
-                    <a href="@translation" lang="@otherLanguage" hreflang="@otherLanguage">@(persian ? "English" : "فارسی")</a>
-                </details>
-                <select class="site-theme" aria-label="@(persian ? "تم" : "Theme")" data-site-theme hidden>
-                    <option value="system">@(persian ? "تم سیستم" : "System theme")</option>
-                    <option value="light">@(persian ? "روشن" : "Light")</option>
-                    <option value="dark">@(persian ? "تاریک" : "Dark")</option>
-                </select>
-                <button class="site-menu-toggle" type="button" aria-controls="site-menu" aria-expanded="false" aria-label="@(persian ? "باز کردن منو" : "Open menu")">
-                    <partial name="_SiteIcon" model='"menu"' />
-                </button>
+            <div class="header-controls">
+                <noscript><a class="control-btn" href="@translation" hreflang="@otherLanguage" lang="@otherLanguage">@(persian ? "English" : "فارسی")</a></noscript>
+                <div class="dropdown" data-dropdown="lang">
+                    <button type="button" class="control-btn" id="lang-toggle-btn" aria-controls="lang-menu" aria-expanded="false">
+                        <span class="control-icon" id="globe-icon-slot"><partial name="_SiteIcon" model='"globe"' /></span><span class="control-label" id="active-lang-label">@language.ToUpperInvariant()</span><span class="chevron-slot"><partial name="_SiteIcon" model='"chevronDown"' /></span>
+                    </button>
+                    <div class="dropdown-menu" id="lang-menu" hidden>
+                        <a class="dropdown-item @(persian ? "is-selected" : "")" href="@(persian ? Context.Request.Path.Value : translation)" hreflang="fa" lang="fa"><span>فارسی</span><span>FA</span></a>
+                        <a class="dropdown-item @(!persian ? "is-selected" : "")" href="@(!persian ? Context.Request.Path.Value : translation)" hreflang="en" lang="en"><span>English</span><span>EN</span></a>
+                    </div>
+                </div>
+                <div class="dropdown" data-dropdown="theme">
+                    <button type="button" class="control-btn" id="theme-toggle-btn" aria-label="@Local("پوسته", "Theme")" aria-controls="theme-menu" aria-expanded="false">
+                        <span class="control-icon" id="theme-icon-slot">
+                            @foreach (var theme in themeOptions)
+                            {
+                                <span data-theme-icon="@theme.Id" hidden="@(theme.Id != "system")"><partial name="_SiteIcon" model="theme.Icon" /></span>
+                            }
+                        </span><span class="control-label sr-only-mobile" id="active-theme-label">@themeOptions[^1].Label</span><span class="chevron-slot"><partial name="_SiteIcon" model='"chevronDown"' /></span>
+                    </button>
+                    <div class="dropdown-menu" id="theme-menu" hidden>
+                        @foreach (var theme in themeOptions)
+                        {
+                            <button type="button" class="dropdown-item" data-set-theme="@theme.Id" data-theme-label="@theme.Label"><span class="dropdown-item-leading"><partial name="_SiteIcon" model="theme.Icon" /><span>@theme.Label</span></span></button>
+                        }
+                    </div>
+                </div>
+                <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="@Local("باز کردن منو", "Open menu")" aria-controls="mobile-drawer" aria-expanded="false"><span id="mobile-menu-icon-slot"><partial name="_SiteIcon" model='"menu"' /></span></button>
             </div>
         </div>
-        @await RenderSectionAsync("HeaderEnd", required: false)
     </header>
-    <dialog class="site-menu" id="site-menu" aria-label="@navLabel">
-        <div class="site-menu-inner">
-            <form method="dialog" asp-antiforgery="false">
-                <button type="submit" class="site-menu-close" autofocus>@(persian ? "بستن منو" : "Close menu")</button>
-            </form>
-            <nav aria-label="@navLabel"><partial name="_SiteNav" model="language" /></nav>
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+    <aside id="mobile-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="@Local("پیمایش اصلی", "Primary navigation")" hidden>
+        <div class="drawer-header">
+            <a href="/@language" class="brand-link" id="drawer-brand-link" aria-label="@Local("خانه", "Home")"><img src="~/images/am-logo.png" asp-append-version="true" alt="AM" class="brand-logo" width="34" height="26"></a>
+            <button type="button" class="drawer-close-btn" id="drawer-close-btn" aria-label="@Local("بستن منو", "Close menu")"><span id="drawer-close-icon-slot"><partial name="_SiteIcon" model='"x"' /></span></button>
         </div>
-    </dialog>
-    <main id="site-content" class="@(head is null ? "" : "blog-shell blog-main")" tabindex="-1">
+        <nav class="drawer-nav" id="drawer-nav"><partial name="_SiteNav" model='(language, "drawer-nav-link")' /></nav>
+        <div class="drawer-footer-controls" id="drawer-controls">
+            <div class="drawer-control-row">
+                <span class="drawer-control-label">@Local("زبان", "Language")</span>
+                <div class="segmented-group">
+                    <a class="segmented-btn @(persian ? "is-active" : "")" href="@(persian ? Context.Request.Path.Value : translation)" hreflang="fa" lang="fa">FA</a>
+                    <a class="segmented-btn @(!persian ? "is-active" : "")" href="@(!persian ? Context.Request.Path.Value : translation)" hreflang="en" lang="en">EN</a>
+                </div>
+            </div>
+            <div class="drawer-control-row">
+                <span class="drawer-control-label">@Local("پوسته", "Theme")</span>
+                <div class="segmented-group">
+                    @foreach (var theme in themeOptions)
+                    {
+                        <button type="button" class="segmented-btn" data-set-theme="@theme.Id">@theme.Label</button>
+                    }
+                </div>
+            </div>
+        </div>
+    </aside>
+    <main id="main-content" tabindex="-1">
         @RenderBody()
     </main>
-    <footer class="site-footer">
-        <div class="site-container site-footer-inner">
-            <small>© @copyrightYear AM</small>
-            <div class="site-socials">
-                @foreach (var entry in socialLinks)
-                {
-                    if (Uri.TryCreate(SiteConfiguration[$"ContactSettings:{entry.Key}"], UriKind.Absolute, out var url)
-                        && url.Scheme is "http" or "https")
+    <footer id="site-footer" class="site-footer">
+        <div class="container footer-inner" id="footer-inner">
+            <p class="footer-copy">© @BlogDates.TehranTime(DateTimeOffset.UtcNow).Year AM</p>
+            @if (socialLinks.Count > 0)
+            {
+                <div class="footer-socials">
+                    @foreach (var link in socialLinks)
                     {
-                        <a href="@url.AbsoluteUri" title="@entry.Label" aria-label="@entry.Label" target="_blank" rel="noopener noreferrer"><partial name="_SiteIcon" model="entry.Icon" /></a>
+                        var external = link.Icon != "mail";
+                        <a href="@link.Url" class="social-icon-link" aria-label="@link.Label" target="@(external ? "_blank" : null)" rel="@(external ? "noopener noreferrer" : null)"><partial name="_SiteIcon" model="link.Icon" /></a>
                     }
-                }
-                @if (System.Net.Mail.MailAddress.TryCreate(email, out var address) && address.Address == email)
-                {
-                    <a href="mailto:@address.Address" aria-label="@(persian ? "ایمیل" : "Email")"><partial name="_SiteIcon" model='"mail"' /></a>
-                }
-            </div>
+                </div>
+            }
         </div>
     </footer>
-    <a class="site-back-top" href="#site-header" aria-label="@(persian ? "بازگشت به بالا" : "Back to top")" hidden><partial name="_SiteIcon" model='"arrowUp"' /></a>
+    <button type="button" id="back-to-top" class="back-to-top" aria-label="@Local("بازگشت به بالا", "Back to top")" hidden><span id="back-to-top-icon"><partial name="_SiteIcon" model='"arrowUp"' /></span></button>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

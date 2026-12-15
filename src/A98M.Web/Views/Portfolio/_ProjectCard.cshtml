@@ -1,0 +1,25 @@
+@using A98M.Application.Portfolio
+@using A98M.Web.Portfolio
+@model (string Culture, ProjectCard Card, bool OnHome)
+@{
+    var card = Model.Card;
+    var persian = Model.Culture == "fa";
+}
+<article class="card card-interactive">
+    <a href="@PortfolioRoutes.Page(Model.Culture, card.Slug)" style="display:flex;flex-direction:column;height:100%">
+        @if (card.Cover is { } cover)
+        {
+            <div class="cover-frame"><partial name="~/Views/Portfolio/_ProjectImage.cshtml" model="new ProjectImageModel(cover)" /></div>
+        }
+        <div class="content-card-body">
+            @if (card.CategoryLabel is { } category) { <span class="card-kicker">@category</span> }
+            @if (Model.OnHome) { <h3 class="card-title">@card.Title</h3> }
+            else { <h2 class="card-title">@card.Title</h2> }
+            <p class="card-summary">@card.Summary</p>
+            <div class="card-footer-meta">
+                <partial name="_InlineList" model="card.Technologies.Take(3)" />
+                <span>@(persian ? "مشاهدهٔ جزئیات" : "View Details")</span>
+            </div>
+        </div>
+    </a>
+</article>

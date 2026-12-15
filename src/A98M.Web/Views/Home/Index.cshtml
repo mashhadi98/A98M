@@ -10,170 +10,109 @@
     var projectsUrl = PortfolioRoutes.Page(culture);
     var blogUrl = BlogRoutes.Page(culture);
     var resumeUrl = ExperienceRoutes.Resume(culture);
-    var heroTitle = home.Hero.Title ?? Model.Local("خانه", "Home");
-    ViewData["Title"] = heroTitle;
-}
-@section Styles {
-    <link rel="stylesheet" href="~/public-assets/jetbrains-mono.css" asp-append-version="true">
-    <link rel="stylesheet" href="~/css/homepage.css" asp-append-version="true">
-    <link rel="stylesheet" href="~/css/contact.css" asp-append-version="true">
+    var arrow = Model.Persian ? "arrowLeft" : "arrowRight";
+    ViewData["Title"] = home.Hero.Title ?? Model.Local("خانه", "Home");
 }
 @section Scripts {
     <script src="~/js/homepage.js" asp-append-version="true" defer></script>
     <script src="~/js/contact.js" asp-append-version="true" defer></script>
 }
 
-<section class="home-hero" id="hero" aria-labelledby="hero-heading">
-    <div class="site-container hero-grid">
+<section class="hero-section" id="hero" aria-labelledby="hero-heading">
+    <div class="container hero-grid">
         <partial name="_Hero" model="Model" />
     </div>
 </section>
 
-<section class="home-section" id="expertise" aria-labelledby="expertise-heading" data-home-reveal>
-    <div class="site-container">
-        <partial name="_SectionHeading" model='new HomepageHeading("expertise-heading", home.Expertise.Copy.Title ?? Model.Local("تخصص‌ها", "Expertise"), home.Expertise.Copy.Description)' />
+<section class="home-section is-tonal-band reveal-section" id="expertise" aria-labelledby="expertise-heading" data-home-reveal>
+    <div class="container">
+        <partial name="_SectionHeading" model='new HomepageHeading("expertise-heading", home.Expertise.Copy.Title ?? Model.Local("تخصص‌ها", "Expertise"), home.Expertise.Copy.Description, Kicker: Model.Local("حوزه‌های تمرکز", "Focus Areas"))' />
         @if (home.Expertise.Items.Count == 0)
         {
             <partial name="_EmptyState" model='new HomepageEmptyState(Model.Local("هنوز تخصصی ثبت نشده است.", "No expertise has been listed yet."), resumeUrl, Model.Local("مشاهدهٔ رزومه", "View résumé"))' />
         }
         else
         {
-            <div class="home-grid home-grid-two">
+            <div class="grid-2x2">
                 @foreach (var card in home.Expertise.Items)
                 {
-                    <article class="home-card">
-                        <div class="home-card-body">
-                            <span class="home-icon"><partial name="_SiteIcon" model="card.Icon" /></span>
-                            <h3>
-                                @if (card.LinkUrl is { } href)
-                                {
-                                    <a class="home-card-link" href="@href">@card.Title</a>
-                                }
-                                else
-                                {
-                                    @card.Title
-                                }
-                            </h3>
-                            <p>@card.Summary</p>
-                            <partial name="_HomeTags" model="card.Tags" />
-                        </div>
-                    </article>
+                    if (card.LinkUrl is { } href)
+                    {
+                        var external = href.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || href.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
+                        <a href="@href" class="card card-interactive" target="@(external ? "_blank" : null)" rel="@(external ? "noopener noreferrer" : null)"><partial name="_ExpertiseCard" model="card" /></a>
+                    }
+                    else
+                    {
+                        <div class="card"><partial name="_ExpertiseCard" model="card" /></div>
+                    }
                 }
             </div>
         }
     </div>
 </section>
 
-<section class="home-section home-band" id="case-studies" aria-labelledby="projects-heading" data-home-reveal>
-    <div class="site-container">
-        <partial name="_SectionHeading" model='new HomepageHeading("projects-heading", home.CaseStudies.Copy.Title ?? Model.Local("مطالعات موردی", "Case studies"), home.CaseStudies.Copy.Description, home.CaseStudies.Items.Count > 0 ? projectsUrl : null, Model.Local("همهٔ پروژه‌ها", "All projects"))' />
+<section class="home-section reveal-section" id="case-studies" aria-labelledby="projects-heading" data-home-reveal>
+    <div class="container">
+        <partial name="_SectionHeading" model='new HomepageHeading("projects-heading", home.CaseStudies.Copy.Title ?? Model.Local("مطالعات موردی", "Case studies"), home.CaseStudies.Copy.Description, projectsUrl, Model.Local("همهٔ پروژه‌ها", "View All Projects"), Model.Local("نمونه کارهای برگزیده", "Selected Work"))' />
         @if (home.CaseStudies.Items.Count == 0)
         {
             <partial name="_EmptyState" model='new HomepageEmptyState(Model.Local("هنوز پروژه‌ای به‌عنوان شاخص انتخاب نشده است.", "No projects have been featured yet."), projectsUrl, Model.Local("مرور پروژه‌ها", "Browse projects"))' />
         }
         else
         {
-            <div class="home-grid home-grid-three">
+            <div class="grid-3col">
                 @foreach (var card in home.CaseStudies.Items)
                 {
-                    <article class="home-card">
-                        @if (card.Cover is { } cover)
-                        {
-                            <partial name="~/Views/Portfolio/_ProjectImage.cshtml" model="new ProjectImageModel(cover)" />
-                        }
-                        <div class="home-card-body">
-                            @if (card.CategoryLabel is { } category)
-                            {
-                                <span class="home-category">@category</span>
-                            }
-                            <h3><a class="home-card-link" href="@PortfolioRoutes.Page(culture, card.Slug)">@card.Title</a></h3>
-                            <p>@card.Summary</p>
-                            <partial name="_HomeTags" model="card.Technologies.Take(3)" />
-                        </div>
-                    </article>
+                    <partial name="~/Views/Portfolio/_ProjectCard.cshtml" model="(culture, card, true)" />
                 }
             </div>
         }
     </div>
 </section>
 
-<section class="home-section" id="featured-articles" aria-labelledby="articles-heading" data-home-reveal>
-    <div class="site-container">
-        <partial name="_SectionHeading" model='new HomepageHeading("articles-heading", home.FeaturedArticles.Copy.Title ?? Model.Local("آخرین مقاله‌ها", "Latest articles"), home.FeaturedArticles.Copy.Description, home.FeaturedArticles.Items.Count > 0 ? blogUrl : null, Model.Local("همهٔ مقاله‌ها", "All articles"))' />
+<section class="home-section is-tonal-band reveal-section" id="featured-articles" aria-labelledby="articles-heading" data-home-reveal>
+    <div class="container">
+        <partial name="_SectionHeading" model='new HomepageHeading("articles-heading", home.FeaturedArticles.Copy.Title ?? Model.Local("آخرین مقاله‌ها", "Latest articles"), home.FeaturedArticles.Copy.Description, blogUrl, Model.Local("همهٔ مقاله‌ها", "View All Articles"), Model.Local("یادداشت‌های مهندسی", "Engineering Notes"))' />
         @if (home.FeaturedArticles.Items.Count == 0)
         {
             <partial name="_EmptyState" model='new HomepageEmptyState(Model.Local("هنوز مقاله‌ای منتشر نشده است.", "No articles have been published yet."), blogUrl, Model.Local("مرور بلاگ", "Browse the blog"))' />
         }
         else
         {
-            <div class="home-grid home-grid-three">
+            <div class="grid-3col">
                 @foreach (var card in home.FeaturedArticles.Items)
                 {
-                    <article class="home-card">
-                        @if (card.Cover is { } cover)
-                        {
-                            <partial name="~/Views/Blog/_BlogCover.cshtml" model="cover" />
-                        }
-                        <div class="home-card-body">
-                            <span class="home-category">@card.Category</span>
-                            <h3><a class="home-card-link" href="@BlogRoutes.Page(culture, BlogKind.Article, card.Slug)">@card.Title</a></h3>
-                            <div class="home-meta">
-                                <time datetime="@BlogDates.Iso(card.Date)">@BlogDates.Date(card.Date, culture)</time>
-                                <span>@Model.Count(Model.ArticleViews.GetValueOrDefault(card.Id)) @Model.Local("بازدید", "views")</span>
-                            </div>
-                            <p>@card.Summary</p>
-                            <partial name="_HomeTags" model="card.Tags.Take(2).Select(tag => tag.Name)" />
-                        </div>
-                    </article>
+                    <partial name="~/Views/Blog/_ArticleCard.cshtml" model="(culture, card, Model.Count(Model.ArticleViews.GetValueOrDefault(card.Id)), true)" />
                 }
             </div>
         }
     </div>
 </section>
 
-<section class="home-section home-band" id="career-journey" aria-labelledby="career-heading" data-home-reveal>
-    <div class="site-container">
-        <partial name="_SectionHeading" model='new HomepageHeading("career-heading", home.CareerJourney.Copy.Title ?? Model.Local("مسیر شغلی", "Career journey"), home.CareerJourney.Copy.Description, home.CareerJourney.Items.Count > 0 ? resumeUrl : null, Model.Local("رزومهٔ کامل", "Full résumé"))' />
+<section class="home-section reveal-section" id="career-journey" aria-labelledby="career-heading" data-home-reveal>
+    <div class="container">
+        <partial name="_SectionHeading" model='new HomepageHeading("career-heading", home.CareerJourney.Copy.Title ?? Model.Local("مسیر شغلی", "Career journey"), home.CareerJourney.Copy.Description, resumeUrl, Model.Local("مشاهدهٔ رزومه", "View Resume"), Model.Local("تجربه حرفه‌ای", "Professional Experience"))' />
         @if (home.CareerJourney.Items.Count == 0)
         {
             <partial name="_EmptyState" model='new HomepageEmptyState(Model.Local("هنوز سابقهٔ شغلی ثبت نشده است.", "No work experience has been published yet."), resumeUrl, Model.Local("مشاهدهٔ رزومه", "View résumé"))' />
         }
         else
         {
-            <ol class="home-timeline">
+            <div class="timeline-list">
                 @foreach (var entry in home.CareerJourney.Items)
                 {
-                    <li class="home-card">
-                        <div class="home-card-body">
-                            <h3><a class="home-card-link" href="@(resumeUrl + "#" + entry.AnchorKey)">@entry.Title</a></h3>
-                            <div class="home-meta"><span>@entry.Company</span><span>@ExperienceCalendar.Range(culture, entry.StartMonth, entry.EndMonth)</span></div>
-                            <p>@entry.Summary</p>
-                            <partial name="_HomeTags" model="entry.Technologies.Take(3)" />
+                    <article class="timeline-item">
+                        <div class="timeline-top">
+                            <h3 class="timeline-role">@entry.Title</h3>
+                            <span class="timeline-period tabular-nums">@ExperienceCalendar.Range(culture, entry.StartMonth, entry.EndMonth)</span>
                         </div>
-                    </li>
-                }
-            </ol>
-        }
-    </div>
-</section>
-
-<section class="home-section" id="services" aria-labelledby="services-heading" data-home-reveal>
-    <div class="site-container">
-        <partial name="_SectionHeading" model='new HomepageHeading("services-heading", home.Services.Copy.Title ?? Model.Local("خدمات", "Services"), home.Services.Copy.Description)' />
-        @if (home.Services.Items.Count == 0)
-        {
-            <partial name="_EmptyState" model='new HomepageEmptyState(Model.Local("هنوز خدماتی ثبت نشده است.", "No services have been listed yet."), "#about", Model.Local("دربارهٔ من", "About me"))' />
-        }
-        else
-        {
-            <div class="home-grid home-grid-two">
-                @foreach (var card in home.Services.Items)
-                {
-                    <article class="home-card">
-                        <div class="home-card-body">
-                            <span class="home-icon"><partial name="_SiteIcon" model="card.Icon" /></span>
-                            <h3>@card.Title</h3>
-                            <p>@card.Summary</p>
+                        <div class="timeline-company">@entry.Company</div>
+                        <p class="card-summary">@entry.Summary</p>
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:4px">
+                            <partial name="~/Views/Shared/_InlineList.cshtml" model="entry.Technologies.Take(3)" />
+                            <a href="@(resumeUrl + "#" + entry.AnchorKey)" class="section-action-link" style="font-size:0.875rem">
+                                <span>@Model.Local("مشاهدهٔ رزومه", "View Resume")</span><partial name="_SiteIcon" model="arrow" />
+                            </a>
                         </div>
                     </article>
                 }
@@ -182,37 +121,78 @@
     </div>
 </section>
 
-<section class="home-section home-band" id="about" aria-labelledby="about-heading" data-home-reveal>
-    <div class="site-container">
-        <partial name="_SectionHeading" model='new HomepageHeading("about-heading", home.AboutMe.Title ?? Model.Local("دربارهٔ من", "About me"), home.AboutMe.Description)' />
-        @if (home.AboutStats.Count > 0)
+<section class="home-section is-tonal-band reveal-section" id="services" aria-labelledby="services-heading" data-home-reveal>
+    <div class="container">
+        <partial name="_SectionHeading" model='new HomepageHeading("services-heading", home.Services.Copy.Title ?? Model.Local("خدمات", "Services"), home.Services.Copy.Description, Kicker: Model.Local("همکاری و مشاوره", "Collaboration & Consulting"))' />
+        @if (home.Services.Items.Count == 0)
         {
-            <dl class="home-grid home-grid-three home-stats">
-                @foreach (var stat in home.AboutStats)
-                {
-                    <div class="home-card home-card-body"><dt>@stat.Label</dt><dd><bdi>@stat.Value</bdi></dd></div>
-                }
-            </dl>
-        }
-        @if (home.AboutMe.Description is null && home.AboutStats.Count == 0)
-        {
-            <partial name="_EmptyState" model='new HomepageEmptyState(Model.Local("هنوز متن معرفی ثبت نشده است.", "No introduction has been added yet."), home.AboutMe.ResumeCta?.Url ?? resumeUrl, home.AboutMe.ResumeCta?.Label ?? Model.Local("مشاهدهٔ رزومه", "View résumé"))' />
+            <partial name="_EmptyState" model='new HomepageEmptyState(Model.Local("هنوز خدماتی ثبت نشده است.", "No services have been listed yet."), "#about", Model.Local("دربارهٔ من", "About me"))' />
         }
         else
         {
-            <a class="home-button home-button-primary" href="@(home.AboutMe.ResumeCta?.Url ?? resumeUrl)">@(home.AboutMe.ResumeCta?.Label ?? Model.Local("مشاهدهٔ رزومه", "View résumé"))</a>
+            <div class="grid-2x2">
+                @foreach (var card in home.Services.Items)
+                {
+                    <div class="card service-card">
+                        <div class="expertise-card-body">
+                            <span class="card-icon-box"><partial name="_SiteIcon" model="card.Icon" /></span>
+                            <h3 class="card-title">@card.Title</h3>
+                            <p class="card-summary">@card.Summary</p>
+                        </div>
+                    </div>
+                }
+            </div>
         }
     </div>
 </section>
 
-<section class="home-section" id="contact" aria-labelledby="contact-heading" data-home-reveal>
-    <div class="site-container">
-        <div class="home-contact">
-            <partial name="_SectionHeading" model='new HomepageHeading("contact-heading", home.ContactCta.Title ?? Model.Local("تماس", "Contact"), home.ContactCta.Description)' />
-            <details class="home-contact-form" open="@Model.Contact.Submitted">
-                <summary>@(home.ContactCta.ButtonLabel ?? Model.Local("باز کردن فرم تماس", "Open contact form"))</summary>
-                <partial name="_ContactForm" model="Model.Contact" />
-            </details>
+<section class="home-section reveal-section" id="about" aria-labelledby="about-heading" data-home-reveal>
+    <div class="container">
+        <div class="about-layout">
+            <div class="about-copy">
+                <span class="section-kicker">@Model.Local("معرفی کوتاه", "Introduction")</span>
+                <h2 class="section-title" id="about-heading">@(home.AboutMe.Title ?? Model.Local("دربارهٔ من", "About me"))</h2>
+                @if (home.AboutMe.Description is { } bio)
+                {
+                    <p class="about-text">@bio</p>
+                }
+                else if (home.AboutStats.Count == 0)
+                {
+                    <p class="about-text">@Model.Local("هنوز متن معرفی ثبت نشده است.", "No introduction has been added yet.")</p>
+                }
+                <div style="display:flex;flex-wrap:wrap;gap:12px">
+                    <a href="/@culture/about" class="btn btn-primary"><span>@Model.Local("بیشتر دربارهٔ من", "More About Me")</span><partial name="_SiteIcon" model="arrow" /></a>
+                    <a href="@(home.AboutMe.ResumeCta?.Url ?? resumeUrl)" class="btn btn-tonal"><span>@(home.AboutMe.ResumeCta?.Label ?? Model.Local("مشاهدهٔ رزومه", "View résumé"))</span></a>
+                </div>
+            </div>
+            <partial name="_AboutStats" model="home.AboutStats" />
+        </div>
+    </div>
+</section>
+
+<section class="home-section is-tonal-band reveal-section" id="contact" aria-labelledby="contact-heading" data-home-reveal>
+    <div class="container">
+        @{
+            var toggleLabel = home.ContactCta.ButtonLabel ?? Model.Local("ارسال پیام سریع", "Send a Quick Message");
+            var closeLabel = Model.Local("بستن فرم", "Close Form");
+        }
+        <div class="contact-cta-banner">
+            <div class="section-heading-group">
+                <span class="section-kicker">@Model.Local("شروع همکاری", "Start a Conversation")</span>
+                <h2 class="section-title" id="contact-heading">@(home.ContactCta.Title ?? Model.Local("تماس", "Contact"))</h2>
+                @if (home.ContactCta.Description is { } description) { <p class="section-subtitle">@description</p> }
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px">
+                <button type="button" class="btn btn-primary" id="toggle-inline-contact" data-panel-toggle
+                        aria-expanded="@(Model.Contact.Submitted ? "true" : "false")" aria-controls="inline-contact-panel"
+                        data-open-label="@toggleLabel" data-close-label="@closeLabel">
+                    <partial name="_SiteIcon" model='"mail"' /><span>@(Model.Contact.Submitted ? closeLabel : toggleLabel)</span>
+                </button>
+                <a href="/@culture/contact" class="btn btn-tonal"><span>@Model.Local("تماس", "Contact")</span><partial name="_SiteIcon" model="arrow" /></a>
+            </div>
+        </div>
+        <div id="inline-contact-panel" class="inline-contact-panel" hidden="@(!Model.Contact.Submitted)">
+            <partial name="_ContactForm" model="Model.Contact" />
         </div>
     </div>
 </section>

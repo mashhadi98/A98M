@@ -1,0 +1,85 @@
+@using A98M.Application.Portfolio
+@using A98M.Web.Portfolio
+@using Microsoft.Extensions.Options
+@inject IOptions<ResumeOptions> Resumes
+@model HomepageResult
+@{
+    var culture = Model.Culture;
+    var persian = culture == "fa";
+    string Local(string fa, string en) => persian ? fa : en;
+    var arrow = persian ? "arrowLeft" : "arrowRight";
+    var title = Local("درباره من و فلسفه مهندسی", "About Me & Engineering Philosophy");
+    var resume = persian ? Resumes.Value.Persian : Resumes.Value.English;
+    var principles = new[]
+    {
+        (Icon: "layers", Title: Local("سادگی پیش از توزیع‌شدگی", "Modularity Before Distribution"),
+            Summary: Local("شروع با مرزهای ماژولار شفاف و پرهیز از پیچیدگی شبکه تا زمانی که داده‌های واقعی آن را توجیه کنند.",
+                "Start with clean in-process module boundaries and avoid network complexity until real load justifies it.")),
+        (Icon: "cpu", Title: Local("کارایی قابل اندازه‌گیری", "Measured Performance"),
+            Summary: Local("تصمیم‌گیری بر پایه پروفایلینگ حافظه، زمان پاسخ و کوئری‌های واقعی به جای حدس و گمان.",
+                "Guide optimization through memory allocations, query plans, and p95 latency telemetry rather than guesswork.")),
+        (Icon: "bookOpen", Title: Local("مستندسازی و انتقال دانش", "Clarity & Ownership"),
+            Summary: Local("تولید کد خودتوصیف‌گر، قراردادهای روشن API و همراهی فعال با تیم مهندسی.",
+                "Write self-documenting contracts, thorough integration tests, and clear architectural notes for the team."))
+    };
+    ViewData["Title"] = title;
+    ViewData["TranslationPath"] = Local("/en/about", "/fa/about");
+}
+<section class="page-header-band">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="@Local("مسیر صفحه", "Breadcrumb")">
+            <a href="/@culture">@Local("خانه", "Home")</a>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span aria-current="page">@Local("دربارهٔ من", "About")</span>
+        </nav>
+        <h1 class="page-title">@title</h1>
+        <p class="page-lead">@Local("نگاهی به مسیر حرفه‌ای، ارزش‌های طراحی نرم‌افزار و رویکرد من در ساخت سیستم‌های پایدار.", "A closer look at my background, software design principles, and approach to dependable systems.")</p>
+    </div>
+</section>
+<section class="page-body-section">
+    <div class="container">
+        <div class="about-page-hero">
+            @if (Model.HeroPortrait is { } portrait && portrait.Sizes.LastOrDefault() is { } size)
+            {
+                <div class="about-portrait-box">
+                    <img src="@HomepagePortraitRoutes.Image(culture, portrait.Id, size.Width)" alt="@portrait.Alt" width="280" height="280">
+                </div>
+            }
+            else if (Url.IsLocalUrl(resume.PortraitPath))
+            {
+                <div class="about-portrait-box">
+                    <img src="@Url.Content(resume.PortraitPath)" asp-append-version="true" alt="" width="280" height="280">
+                </div>
+            }
+            <div class="about-copy">
+                <h2 class="section-title">@Local("ساخت نرم‌افزار قابل اتکا، ساده و خوانا", "Building dependable, readable, and calm software systems")</h2>
+                <p class="about-text">@(Model.AboutMe.Description ?? Local(
+                    "تمرکز من بر طراحی سیستم‌های بک‌اند مقیاس‌پذیر، یکپارچه‌سازی سرویس‌های سازمانی و بهبود کارایی پایگاه‌های داده است.",
+                    "My primary focus is designing scalable APIs, integrating enterprise services, and tuning relational database performance."))</p>
+                <p class="about-text">@Local(
+                    "باور دارم بهترین معماری آن است که علاوه‌بر پاسخ‌گویی به نیازهای امروز کسب‌وکار، تغییر و توسعه آن در ماه‌های آینده برای اعضای تیم کم‌هزینه و شفاف باشد.",
+                    "I believe the best architecture solves today’s constraints cleanly while staying transparent and low-friction for the engineers who maintain it months later.")</p>
+                <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px">
+                    <a href="@ExperienceRoutes.Resume(culture)" class="btn btn-primary"><span>@Local("مشاهدهٔ رزومه", "View Resume")</span><partial name="_SiteIcon" model="arrow" /></a>
+                    <a href="/@culture/contact" class="btn btn-tonal"><partial name="_SiteIcon" model='"mail"' /><span>@Local("شروع گفت‌وگو", "Start a Conversation")</span></a>
+                </div>
+            </div>
+        </div>
+        <partial name="_AboutStats" model="Model.AboutStats" view-data='new ViewDataDictionary(ViewData) { ["StatsStyle"] = "margin-bottom:48px" }' />
+        <div>
+            <h2 class="section-title" style="margin-bottom:20px">@Local("اصول کاری من", "Core Engineering Principles")</h2>
+            <div class="about-principles-grid">
+                @foreach (var principle in principles)
+                {
+                    <article class="card card-tonal">
+                        <div class="expertise-card-body">
+                            <span class="card-icon-box"><partial name="_SiteIcon" model="principle.Icon" /></span>
+                            <h3 class="card-title">@principle.Title</h3>
+                            <p class="card-summary">@principle.Summary</p>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    </div>
+</section>

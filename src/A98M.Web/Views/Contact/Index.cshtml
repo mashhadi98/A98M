@@ -1,37 +1,43 @@
-@using A98M.Web.Contact
-@model ContactPage
+@model A98M.Web.Contact.ContactPage
 @{
     var form = Model.Form;
-    var title = form.Local("تماس", "Contact");
+    var title = form.Local("تماس و شروع همکاری", "Contact & Collaboration");
     ViewData["Title"] = title;
     ViewData["TranslationPath"] = form.Local("/en/contact", "/fa/contact");
-}
-@section Styles {
-    <link rel="stylesheet" href="~/css/contact.css" asp-append-version="true">
 }
 @section Scripts {
     <script src="~/js/contact.js" asp-append-version="true" defer></script>
 }
-<div class="site-container contact-page">
-    <nav class="contact-breadcrumb" aria-label="@form.Local("مسیر صفحه", "Breadcrumb")">
-        <a href="/@form.Culture">@form.Local("خانه", "Home")</a>
-        <span aria-current="page">@title</span>
-    </nav>
-    <div class="contact-grid">
-        <section>
-            <h1>@title</h1>
-            <p>@form.Local("برای گفت‌وگو دربارهٔ همکاری یا پروژه، پیام خود را بفرستید.",
-                           "Send a message to discuss a project or collaboration.")</p>
+<section class="page-header-band">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="@form.Local("مسیر صفحه", "Breadcrumb")">
+            <a href="/@form.Culture">@form.Local("خانه", "Home")</a>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span aria-current="page">@form.Local("تماس", "Contact")</span>
+        </nav>
+        <h1 class="page-title">@title</h1>
+        <p class="page-lead">@form.Local("برای مشاوره معماری، توسعه پروژه‌های نرم‌افزاری یا طرح پرسش فنی با من در ارتباط باشید.", "Reach out for backend consulting, architectural reviews, or engineering collaboration.")</p>
+    </div>
+</section>
+<section class="page-body-section">
+    <div class="container contact-grid">
+        <aside class="contact-info-card">
+            <h2 class="card-title">@form.Local("راه‌های ارتباط مستقیم", "Direct Channels")</h2>
+            <p class="card-summary" style="margin-top:10px">@form.Local("از فرم مقابل یا یکی از راه‌های ارتباطی زیر استفاده کنید.", "Use the form or any channel listed below.")</p>
             @if (Model.Links.Count > 0)
             {
-                <ul class="contact-links">
+                <div class="contact-methods-list">
                     @foreach (var link in Model.Links)
                     {
-                        <li><a href="@link.Url"><partial name="_SiteIcon" model="link.Icon" /> @link.Label</a></li>
+                        var external = !link.Url.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase);
+                        <a href="@link.Url" class="contact-method-item" target="@(external ? "_blank" : null)" rel="@(external ? "noopener noreferrer" : null)">
+                            <span aria-hidden="true" style="display:inline-flex"><partial name="_SiteIcon" model="link.Icon" /></span>
+                            <span style="font-weight:500">@(external ? link.Label : link.Url["mailto:".Length..])</span>
+                        </a>
                     }
-                </ul>
+                </div>
             }
-        </section>
-        <partial name="_ContactForm" model="form" />
+        </aside>
+        <div class="contact-form-card" id="contact-page-form-host"><partial name="_ContactForm" model="form" /></div>
     </div>
-</div>
+</section>

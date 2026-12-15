@@ -6,6 +6,10 @@ namespace A98M.Web.Controllers;
 
 public sealed class HomeController(HomepageModels models, ContactForms forms) : Controller
 {
+    [AcceptVerbs("GET", "HEAD", Route = "/{culture:siteCulture}/about")]
+    public async Task<IActionResult> About([FromRoute] string culture, CancellationToken ct) =>
+        View(await models.ReadAsync(culture, ct));
+
     [HttpGet]
     public async Task<IActionResult> Index([FromRoute] string culture, CancellationToken ct)
     {

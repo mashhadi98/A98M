@@ -6,70 +6,35 @@
     var items = Model.Page.Items!;
     var path = PortfolioRoutes.Page(Model.Culture);
     var last = (int)Math.Ceiling(Model.Page.Total / 9d);
+    var title = persian ? "پروژه‌ها و مطالعات موردی" : "Projects & Case Studies";
     string PageUrl(int number) => path + (number == 1 ? "" : $"?page={number}");
 }
-<nav class="blog-breadcrumb" aria-label="@(persian ? "مسیر صفحه" : "Breadcrumb")">
-    <a href="/@Model.Culture">@(persian ? "خانه" : "Home")</a>
-    <span aria-current="page">@(persian ? "پروژه‌ها" : "Projects")</span>
-</nav>
-<h1>@(persian ? "پروژه‌ها" : "Projects")</h1>
-@if (items.Count == 0)
-{
-    <div class="blog-empty">
-        <partial name="_SiteIcon" model='"briefcase"' />
-        <p>@(persian ? "هنوز پروژه‌ای منتشر نشده است." : "No projects have been published yet.")</p>
-        <a href="/@Model.Culture">@(persian ? "بازگشت به خانه" : "Back to home")</a>
+<section class="page-header-band">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="@(persian ? "مسیر صفحه" : "Breadcrumb")">
+            <a href="/@Model.Culture">@(persian ? "خانه" : "Home")</a>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span aria-current="page">@(persian ? "پروژه‌ها" : "Projects")</span>
+        </nav>
+        <h1 class="page-title">@title</h1>
+        <p class="page-lead">@(persian ? "فهرست پروژه‌ها با تمرکز بر معماری سیستم، چالش‌های فنی و دستاوردهای مهندسی." : "Curated engineering case studies detailing system constraints, trade-offs, and technical outcomes.")</p>
     </div>
-}
-else
-{
-    <div class="blog-grid">
-        @foreach (var project in items)
+</section>
+<section class="page-body-section">
+    <div class="container">
+        @if (items.Count == 0)
         {
-            var url = PortfolioRoutes.Page(Model.Culture, project.Slug);
-            <article class="blog-card">
-                @if (project.Cover is { } cover)
+            <partial name="~/Views/Home/_EmptyState.cshtml" model='new HomepageEmptyState(persian ? "هنوز پروژه‌ای منتشر نشده است." : "No projects have been published yet.", "/" + Model.Culture, persian ? "بازگشت به خانه" : "Back to Home", Icon: "layers")' />
+        }
+        else
+        {
+            <div class="grid-3col">
+                @foreach (var card in items)
                 {
-                    <a href="@url" tabindex="-1" aria-hidden="true">
-                        <partial name="_ProjectImage" model="new ProjectImageModel(cover)" />
-                    </a>
+                    <partial name="_ProjectCard" model="(Model.Culture, card, false)" />
                 }
-                <div class="blog-card-main">
-                    @if (project.CategoryLabel is { } category)
-                    {
-                        <div class="blog-kicker">@category</div>
-                    }
-                    <h2><a href="@url">@project.Title</a></h2>
-                    <p>@project.Summary</p>
-                    @if (project.Technologies.Count > 0)
-                    {
-                        <ul class="blog-tags project-technologies" aria-label="@(persian ? "فناوری‌ها" : "Technologies")">
-                            @foreach (var technology in project.Technologies)
-                            {
-                                <li dir="auto">@technology</li>
-                            }
-                        </ul>
-                    }
-                </div>
-            </article>
+            </div>
         }
+        <partial name="_Pagination" model="(Model.Culture, Model.Number, last, (Func<int, string>)PageUrl)" />
     </div>
-}
-@if (last > 1)
-{
-    <nav class="blog-pagination" aria-label="@(persian ? "صفحه‌بندی" : "Pagination")">
-        @if (Model.Number > 1)
-        {
-            <a href="@PageUrl(Model.Number - 1)">@(persian ? "قبلی" : "Previous")</a>
-        }
-        @for (var index = Math.Max(1, Model.Number - 2); index <= Math.Min(last, Model.Number + 2); index++)
-        {
-            if (index == Model.Number) { <span aria-current="page">@index</span> }
-            else { <a href="@PageUrl(index)">@index</a> }
-        }
-        @if (Model.Number < last)
-        {
-            <a href="@PageUrl(Model.Number + 1)">@(persian ? "بعدی" : "Next")</a>
-        }
-    </nav>
-}
+</section>

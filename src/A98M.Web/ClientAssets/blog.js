@@ -25,23 +25,23 @@ const header = document.querySelector('#site-header');
 const collapsedLines = 20;
 
 if (readingBody && progress && header) {
+    progress.hidden = false;
     let frame;
     const update = () => {
         frame = undefined;
-        const bounds = readingBody.getBoundingClientRect();
-        const ratio = Math.max(0, Math.min(1, (innerHeight - bounds.top) / Math.max(1, bounds.height)));
-        progress.style.transform = `scaleX(${ratio})`;
+        const bounds = readingBody.closest('article').getBoundingClientRect();
+        const readableHeight = bounds.height - innerHeight * 0.65;
+        const ratio = readableHeight <= 0 ? 1 : Math.max(0, Math.min(1, (header.offsetHeight - bounds.top) / readableHeight));
+        const percent = Math.round(ratio * 100);
+        progress.style.width = `${percent}%`;
+        progress.setAttribute('aria-valuenow', String(percent));
     };
     const schedule = () => {
         frame ??= requestAnimationFrame(update);
     };
     const articleSize = new ResizeObserver(schedule);
     articleSize.observe(readingBody.closest('article'));
-    const headerSize = new ResizeObserver(() => {
-        document.documentElement.style.setProperty('--blog-header-height', `${header.offsetHeight}px`);
-        schedule();
-    });
-    headerSize.observe(header);
+    articleSize.observe(header);
     addEventListener('scroll', schedule, { passive: true });
     addEventListener('resize', schedule);
     addEventListener('pageshow', schedule);
@@ -79,7 +79,7 @@ function hideCodeTail(code, offset) {
     }
 }
 
-for (const [index, code] of document.querySelectorAll('.blog-prose pre > code').entries()) {
+for (const [index, code] of document.querySelectorAll('.article-prose pre > code').entries()) {
     const block = code.parentElement;
     const source = code.textContent;
     const lines = source.replace(/\n$/, '').split('\n');
@@ -90,22 +90,34 @@ for (const [index, code] of document.querySelectorAll('.blog-prose pre > code').
         code.classList.add('hljs');
     }
 
-    block.classList.add('blog-code');
+    const card = document.createElement('div');
+    card.className = 'code-block-card';
+    block.replaceWith(card);
+    card.append(block);
+    block.classList.add('code-scroll-area');
     block.id = `blog-code-${index + 1}`;
     block.tabIndex = 0;
     block.setAttribute('role', 'region');
     block.setAttribute('aria-label', fa ? 'بلوک کد' : 'Code block');
     const numbers = document.createElement('span');
-    numbers.className = 'blog-code-numbers';
+    numbers.className = 'code-line-num';
     numbers.setAttribute('aria-hidden', 'true');
     const labels = lines.map((_, line) => String(line + 1));
     numbers.textContent = labels.slice(0, collapsedLines).join('\n');
-    block.prepend(numbers);
+    code.classList.add('code-line-text');
+    const codeLines = document.createElement('span');
+    codeLines.className = 'code-lines';
+    codeLines.append(numbers, code);
+    block.append(codeLines);
 
     const toolbar = document.createElement('div');
-    toolbar.className = 'blog-meta blog-code-toolbar';
+    toolbar.className = 'code-block-toolbar';
+    const languageLabel = document.createElement('span');
+    languageLabel.textContent = language ?? (fa ? 'کد' : 'Code');
+    toolbar.append(languageLabel);
     const copy = document.createElement('button');
     copy.type = 'button';
+    copy.className = 'code-copy-btn';
     copy.textContent = fa ? 'کپی کد' : 'Copy code';
     const status = document.createElement('span');
     status.setAttribute('role', 'status');
@@ -121,6 +133,7 @@ for (const [index, code] of document.querySelectorAll('.blog-prose pre > code').
 
         const toggle = document.createElement('button');
         toggle.type = 'button';
+        toggle.className = 'code-expand-btn';
         toggle.setAttribute('aria-controls', block.id);
         const setExpanded = expanded => {
             tail.hidden = numberTail.hidden = !expanded;
@@ -131,10 +144,13 @@ for (const [index, code] of document.querySelectorAll('.blog-prose pre > code').
         };
         toggle.addEventListener('click', () => setExpanded(tail.hidden));
         setExpanded(false);
-        toolbar.append(toggle);
+        const footer = document.createElement('div');
+        footer.className = 'code-block-footer';
+        footer.append(toggle);
+        card.append(footer);
     }
 
-    toolbar.append(status);
+    toolbar.insertBefore(status, copy);
     block.before(toolbar);
 }
 

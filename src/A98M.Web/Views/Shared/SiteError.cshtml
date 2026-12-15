@@ -1,0 +1,32 @@
+@model (string Language, int Status, string Title, string Detail)
+@{
+    var english = Model.Language == "en";
+    ViewData["Language"] = Model.Language;
+    ViewData["Title"] = $"{Model.Status} {Model.Title}";
+    ViewData["Robots"] = "noindex";
+    var arrow = english ? "arrowLeft" : "arrowRight";
+}
+<section class="error-page">
+    <div class="container">
+        <div class="error-terminal">
+            <div class="terminal-titlebar">
+                <div class="terminal-dots" aria-hidden="true">
+                    <span class="terminal-dot dot-red"></span>
+                    <span class="terminal-dot dot-amber"></span>
+                    <span class="terminal-dot dot-green"></span>
+                </div>
+                <span class="terminal-title">status — @Model.Status</span>
+                <span class="terminal-title">@Model.Language.ToUpperInvariant()</span>
+            </div>
+            <div class="error-terminal-body">
+                <div class="terminal-cmd-line"><span class="terminal-prompt-symbol">$</span><span>GET @Context.Request.Path</span></div>
+                <div class="error-code-line">@Model.Status</div>
+                <h1 class="error-title">@Model.Title</h1>
+                <p class="error-desc">@Model.Detail</p>
+                <div class="error-actions">
+                    <a href="/@Model.Language" class="btn btn-primary"><partial name="_SiteIcon" model="arrow" /><span>@(english ? "Back to Home" : "بازگشت به خانه")</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,12 @@
+@model IEnumerable<string>
+@{
+    var first = true;
+}
+<div class="meta-inline-list" style="@(ViewData["InlineStyle"] as string)">
+    @foreach (var item in Model)
+    {
+        if (!first) { <span class="meta-sep" aria-hidden="true">·</span> }
+        <span dir="auto">@item</span>
+        first = false;
+    }
+</div>

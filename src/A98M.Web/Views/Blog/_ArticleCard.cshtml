@@ -1,0 +1,26 @@
+@using A98M.Application.Blog
+@using A98M.Domain.Blog
+@using A98M.Web.Blog
+@model (string Culture, BlogCard Card, string Views, bool OnHome)
+@{
+    var card = Model.Card;
+}
+<article class="card card-interactive">
+    <a href="@BlogRoutes.Page(Model.Culture, BlogKind.Article, card.Slug)" style="display:flex;flex-direction:column;height:100%">
+        @if (card.Cover is { } cover)
+        {
+            <div class="cover-frame"><partial name="~/Views/Blog/_BlogCover.cshtml" model="cover" /></div>
+        }
+        <div class="content-card-body">
+            <span class="card-kicker">@card.Category</span>
+            @if (Model.OnHome) { <h3 class="card-title">@card.Title</h3> }
+            else { <h2 class="card-title">@card.Title</h2> }
+            <p class="card-summary">@card.Summary</p>
+            <partial name="_InlineList" model='card.Tags.Take(2).Select(tag => "#" + tag.Name)' />
+            <div class="card-footer-meta tabular-nums">
+                <time datetime="@BlogDates.Iso(card.Date)">@BlogDates.Date(card.Date, Model.Culture)</time>
+                <span>@Model.Views @(Model.Culture == "fa" ? "بازدید" : "views")</span>
+            </div>
+        </div>
+    </a>
+</article>

@@ -1,14 +1,21 @@
-@using A98M.Application.Blog
-@using A98M.Application.Portfolio
-@model string
+@model (string Culture, string LinkClass)
 @{
-    var fa = Model == "fa";
-    var home = "/" + Model;
-    var path = Context.Request.Path.Value;
+    var persian = Model.Culture == "fa";
+    var home = "/" + Model.Culture;
+    var path = Context.Request.Path;
+    var items = new[]
+    {
+        (Path: home, Label: persian ? "خانه" : "Home"),
+        (Path: home + "/blog", Label: persian ? "بلاگ" : "Blog"),
+        (Path: home + "/projects", Label: persian ? "پروژه‌ها" : "Projects"),
+        (Path: home + "/resume", Label: persian ? "رزومه" : "Résumé"),
+        (Path: home + "/about", Label: persian ? "دربارهٔ من" : "About"),
+        (Path: home + "/contact", Label: persian ? "تماس" : "Contact")
+    };
 }
-<a href="@home" aria-current="@(path == home ? "page" : null)">@(fa ? "خانه" : "Home")</a>
-<a href="@BlogRoutes.Page(Model)">@(fa ? "بلاگ" : "Blog")</a>
-<a href="@PortfolioRoutes.Page(Model)">@(fa ? "پروژه‌ها" : "Projects")</a>
-<a href="@ExperienceRoutes.Resume(Model)">@(fa ? "رزومه" : "Résumé")</a>
-<a href="@(home + "#about")">@(fa ? "دربارهٔ من" : "About")</a>
-<a href="@(home + "/contact")" aria-current="@(path == home + "/contact" ? "page" : null)">@(fa ? "تماس" : "Contact")</a>
+@foreach (var item in items)
+{
+    var exact = string.Equals(path.Value?.TrimEnd('/'), item.Path, StringComparison.OrdinalIgnoreCase);
+    var active = exact || (item.Path != home && path.StartsWithSegments(item.Path));
+    <a href="@item.Path" class="@Model.LinkClass@(active ? " is-active" : "")" aria-current="@(exact ? "page" : null)">@item.Label</a>
+}

@@ -19,14 +19,14 @@
         if (motion.matches || terminal.contains(document.activeElement)) return;
 
         let delay = 0;
-        for (const stage of terminal.querySelectorAll('[data-terminal-stage]')) {
+        for (const stage of terminal.querySelectorAll('.terminal-body > *')) {
             if (stage.offsetHeight === 0) continue;
 
             animate(stage, [{ opacity: 0 }, { opacity: 1 }], {
                 delay, duration: 170, fill: 'backwards'
             });
             delay += 140;
-            for (const line of stage.querySelectorAll('[data-terminal-line]')) {
+            for (const line of stage.querySelectorAll('[data-hero-cmd-1], [data-hero-cmd-2]')) {
                 const rightToLeft = getComputedStyle(line).direction === 'rtl';
                 const duration = Math.min(290, line.textContent.length * 15);
                 animate(line, [

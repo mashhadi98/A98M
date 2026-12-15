@@ -8,6 +8,7 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.1",
     "@fontsource-variable/vazirmatn": "5.3.1",
     "@milkdown/crepe": "7.25.0",
     "admin-lte": "4.10.5",
